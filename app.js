@@ -5937,7 +5937,7 @@ function renderStickers(filter = 'all') {
     return `
       <div class="sticker-card ${isUnlocked ? 'unlocked' : 'locked'}" onclick="showStickerDetailsModal('${stk.id}')" title="Click to view ${escapeHtml(stk.name)} quote and badge">
         <div class="sticker-icon-disc">
-          ${isImage ? `<img src="${stk.image}" alt="${escapeHtml(stk.name)}" class="w-full h-full object-cover"/>` : `<span>${stk.emoji || '⭐'}</span>`}
+          ${isImage ? `<img src="${stk.image}" loading="lazy" decoding="async" alt="${escapeHtml(stk.name)}" class="w-full h-full object-cover"/>` : `<span>${stk.emoji || '⭐'}</span>`}
         </div>
         <div class="sticker-universe-pill ${universeSlug}">${escapeHtml(stk.universe || 'Swag')}</div>
         <div class="sticker-quote-banner">${escapeHtml(stk.phrase || stk.quote || 'SUPERB!')}</div>
@@ -6682,32 +6682,55 @@ function renderApp() {
   updateGreeting();
   updateCoinsUI();
   updateCompanionUI();
-  renderBagChecklist();
   updateWaterUI();
   updateWaterReminderUI();
   updateTimetableReminderUI();
-  renderSchedule();
-  renderMyDayUpcomingEvent();
-  renderMyDayPendingHomeworks();
-  renderAssignments();
-  renderTimetable();
-  renderDailyTimetable();
   updateDailyTimetableReminderUI();
-  renderStickers();
-  renderRewardsStats();
-  renderDailyHabits();
-  renderBuildTodos();
-  renderChallenges();
-  updateHardToGetSwagUI();
-  renderWheelUI();
-  syncFocusTimerChecklist();
   updateTimerDisplay();
   setupAmbientControls();
-  renderFocusAnalytics(AppState.analytics?.activeTab || 'fully');
   NotificationSystem.updateUI();
   if (typeof FirebaseSync !== 'undefined' && FirebaseSync.updateAuthUI) {
     FirebaseSync.updateAuthUI();
   }
+
+  // Only render currently visible view synchronously (eliminates mobile startup & sync lag!)
+  const isViewVisible = (id) => {
+    const el = document.getElementById(`view-${id}`);
+    return el && el.style.display !== 'none' && !el.classList.contains('hidden');
+  };
+
+  if (isViewVisible('schedule') || !document.getElementById('view-schedule')) {
+    renderBagChecklist();
+    renderSchedule();
+    renderMyDayUpcomingEvent();
+    renderMyDayPendingHomeworks();
+    renderTimetable();
+  }
+  if (isViewVisible('daily-timetable')) {
+    renderDailyTimetable();
+  }
+  if (isViewVisible('timer')) {
+    renderAssignments();
+    syncFocusTimerChecklist();
+  }
+  if (isViewVisible('build')) {
+    renderDailyHabits();
+    renderBuildTodos();
+    renderChallenges();
+  }
+  if (isViewVisible('rewards')) {
+    renderStickers();
+    renderRewardsStats();
+    updateHardToGetSwagUI();
+    renderFocusAnalytics(AppState.analytics?.activeTab || 'fully');
+  }
+  if (isViewVisible('timetable')) {
+    renderTimetable();
+  }
+  if (isViewVisible('wheel')) {
+    renderWheelUI();
+  }
+
   syncAndroidWidgetFromState();
   scheduleNativeAlarmsDebounced();
 
@@ -6999,6 +7022,33 @@ if (typeof window !== 'undefined' && typeof document !== 'undefined' && document
       FirebaseSync.init();
     }
 
+    // Mobile Soft-Keyboard Visibility Safeguard (prevents bottom nav overlap & keeps typed field centered)
+    let kbBlurTimer = null;
+    document.addEventListener('focusin', (e) => {
+      const tag = e.target?.tagName;
+      if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') {
+        if (kbBlurTimer) clearTimeout(kbBlurTimer);
+        if (window.innerWidth <= 900) {
+          document.body.classList.add('keyboard-open');
+          setTimeout(() => {
+            try {
+              e.target.scrollIntoView({ block: 'center', behavior: 'smooth' });
+            } catch (_) {}
+          }, 220);
+        }
+      }
+    });
+    document.addEventListener('focusout', () => {
+      if (kbBlurTimer) clearTimeout(kbBlurTimer);
+      kbBlurTimer = setTimeout(() => {
+        const active = document.activeElement;
+        const tag = active?.tagName;
+        if (tag !== 'INPUT' && tag !== 'TEXTAREA' && tag !== 'SELECT') {
+          document.body.classList.remove('keyboard-open');
+        }
+      }, 150);
+    });
+
     // Initialize Native Android Mobile Features (Capacitor)
     initNativeMobileApp();
   };
@@ -7006,8 +7056,9 @@ if (typeof window !== 'undefined' && typeof document !== 'undefined' && document
   function initNativeMobileApp() {
     if (typeof window === 'undefined' || !window.Capacitor) return;
 
-    // 1. Android Status Bar Styling
+    // 1. Android Status Bar Styling (keep WebView safely below status bar)
     if (window.Capacitor.Plugins?.StatusBar) {
+      window.Capacitor.Plugins.StatusBar.setOverlaysWebView({ overlay: false }).catch(() => {});
       window.Capacitor.Plugins.StatusBar.setBackgroundColor({ color: '#fcf9f3' }).catch(() => {});
       window.Capacitor.Plugins.StatusBar.setStyle({ style: 'DARK' }).catch(() => {});
     }
@@ -9602,6 +9653,7 @@ function clearCustomRuntimeFilter() {
   showToast('Reset duration filter to All', 'info');
 }
 
+let wheelSearchRenderTimer = null;
 function handleWheelLibrarySearchInput(val) {
   if (!AppState.wheelState) AppState.wheelState = {};
   const type = getActiveMediaWheelType();
@@ -9616,14 +9668,17 @@ function handleWheelLibrarySearchInput(val) {
     if (val && val.trim().length > 0) clearBtn.classList.remove('hidden');
     else clearBtn.classList.add('hidden');
   }
-  const emptyBanner = document.getElementById('wheel-empty-banner');
-  const activeItems = getFilteredWheelItems();
-  if (emptyBanner) {
-    if (activeItems.length === 0) emptyBanner.classList.remove('hidden');
-    else emptyBanner.classList.add('hidden');
-  }
-  renderWheelMovieLibrary();
-  drawWheel();
+  if (wheelSearchRenderTimer) clearTimeout(wheelSearchRenderTimer);
+  wheelSearchRenderTimer = setTimeout(() => {
+    const emptyBanner = document.getElementById('wheel-empty-banner');
+    const activeItems = getFilteredWheelItems();
+    if (emptyBanner) {
+      if (activeItems.length === 0) emptyBanner.classList.remove('hidden');
+      else emptyBanner.classList.add('hidden');
+    }
+    renderWheelMovieLibrary();
+    drawWheel();
+  }, 160);
 }
 
 function clearWheelLibrarySearch() {
@@ -9825,7 +9880,7 @@ function renderWatchedArchiveList() {
   watched.forEach(m => {
     const fallbackImg = m.fallbackPoster || '';
     const emoji = isGames ? '🎮' : '🎬';
-    const poster = m.poster ? `<img src="${m.poster}" alt="${escapeHtml(m.title)}" class="w-14 h-20 object-cover rounded-xl shadow-xs shrink-0" onerror="if('${fallbackImg}' && this.src !== '${fallbackImg}'){this.src='${fallbackImg}';return;}this.outerHTML='<div class=\\'w-14 h-20 rounded-xl bg-surface-container flex items-center justify-center text-secondary shrink-0 text-xl font-bold\\'>${emoji}</div>';">` : `<div class="w-14 h-20 rounded-xl bg-surface-container flex items-center justify-center text-secondary shrink-0 text-xl font-bold">${emoji}</div>`;
+    const poster = m.poster ? `<img src="${m.poster}" loading="lazy" decoding="async" alt="${escapeHtml(m.title)}" class="w-14 h-20 object-cover rounded-xl shadow-xs shrink-0" onerror="if('${fallbackImg}' && this.src !== '${fallbackImg}'){this.src='${fallbackImg}';return;}this.outerHTML='<div class=\\'w-14 h-20 rounded-xl bg-surface-container flex items-center justify-center text-secondary shrink-0 text-xl font-bold\\'>${emoji}</div>';">` : `<div class="w-14 h-20 rounded-xl bg-surface-container flex items-center justify-center text-secondary shrink-0 text-xl font-bold">${emoji}</div>`;
     const cfg = activeCfg[m.category] || CATEGORY_CONFIG[m.category] || CATEGORY_CONFIG.adventure;
 
     const stars = m.review?.rating || m.rating || 0;
@@ -10258,7 +10313,7 @@ function renderWheelMovieLibrary() {
     const cfg = activeCfg[m.category] || CATEGORY_CONFIG[m.category] || CATEGORY_CONFIG.adventure;
     const emoji = isGames ? '🎮' : '🎬';
     const fbImg = m.fallbackPoster || '';
-    const poster = m.poster ? `<img src="${m.poster}" alt="${escapeHtml(m.title)}" onerror="if('${fbImg}' && this.src !== '${fbImg}'){this.src='${fbImg}';return;}this.outerHTML='<div class=\\'w-11 h-15 rounded-lg bg-surface-container flex items-center justify-center text-secondary text-xs font-bold shrink-0\\'>${emoji}</div>';">` : `<div class="w-11 h-15 rounded-lg bg-surface-container flex items-center justify-center text-secondary text-xs font-bold shrink-0">${emoji}</div>`;
+    const poster = m.poster ? `<img src="${m.poster}" loading="lazy" decoding="async" alt="${escapeHtml(m.title)}" onerror="if('${fbImg}' && this.src !== '${fbImg}'){this.src='${fbImg}';return;}this.outerHTML='<div class=\\'w-11 h-15 rounded-lg bg-surface-container flex items-center justify-center text-secondary text-xs font-bold shrink-0\\'>${emoji}</div>';">` : `<div class="w-11 h-15 rounded-lg bg-surface-container flex items-center justify-center text-secondary text-xs font-bold shrink-0">${emoji}</div>`;
 
     html += `
       <div class="movie-lib-card ${m.hype ? 'hyped' : ''} ${m.watched ? 'watched-card' : ''}">

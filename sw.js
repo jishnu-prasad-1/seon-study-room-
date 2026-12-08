@@ -1,5 +1,5 @@
 // Seon Study Room - PWA Service Worker (Offline Cache + OS Notifications + Push)
-const CACHE_NAME = 'seon-study-v13';
+const CACHE_NAME = 'seon-study-v14';
 const STATIC_ASSETS = [
   './',
   './index.html',

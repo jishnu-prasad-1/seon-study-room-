@@ -188,13 +188,17 @@ body {
   flex: 1;
 }
 
+html, body {
+  overflow-x: hidden;
+  background-color: var(--surface);
+}
+
 /* Header & Navigation */
 .app-header {
   position: sticky;
   top: 0;
   z-index: 40;
-  background-color: rgba(252, 249, 243, 0.96);
-  backdrop-filter: blur(8px);
+  background-color: #fcf9f3;
   border-bottom: 1.5px solid var(--hairline-border);
   padding: 0.75rem var(--space-md);
 }
@@ -642,15 +646,14 @@ body {
   position: fixed;
   inset: 0;
   z-index: 100;
-  background-color: rgba(28, 28, 24, 0.45);
-  backdrop-filter: blur(4px);
+  background-color: rgba(28, 28, 24, 0.58);
   display: flex;
   align-items: center;
   justify-content: center;
   padding: var(--space-md);
   opacity: 0;
   pointer-events: none;
-  transition: opacity 0.25s ease;
+  transition: opacity 0.2s ease;
 }
 
 .modal-backdrop.open {
@@ -912,8 +915,7 @@ body {
   left: 0;
   right: 0;
   z-index: 50;
-  background-color: rgba(252, 249, 243, 0.98);
-  backdrop-filter: blur(10px);
+  background-color: #fcf9f3;
   border-top: 1.5px solid var(--hairline-border);
   padding: 0.5rem 0.75rem;
   justify-content: space-around;
@@ -996,8 +998,8 @@ body {
   }
 }
 
-/* Mobile & Tablet Landscape Mode */
-@media (orientation: landscape) and (max-height: 600px) {
+/* Mobile & Tablet Landscape Mode (Strict aspect ratio so portrait keyboard popup never triggers landscape layout!) */
+@media (orientation: landscape) and (max-height: 520px) and (min-aspect-ratio: 13/9) {
   body {
     padding-bottom: 54px; /* Compact bottom nav in landscape */
   }
@@ -2033,7 +2035,22 @@ body {
 /* Timer Inspiration Text Container */
 #timer-inspiration-container {
   max-width: 90%;
-  backdrop-filter: blur(8px);
+  background-color: var(--surface-container-low);
+}
+
+/* Mobile Keyboard Open Safeguards (keeps typed inputs visible & stops bottom nav overlap) */
+body.keyboard-open .mobile-bottom-nav {
+  display: none !important;
+}
+body.keyboard-open {
+  padding-bottom: 12px !important;
+}
+
+@media (max-width: 768px) {
+  .form-input, .input-base, .form-select, input[type="text"], input[type="email"], input[type="password"], input[type="search"], input[type="number"], textarea {
+    font-size: 16px !important;
+    color: var(--on-surface);
+  }
 }
 
 
