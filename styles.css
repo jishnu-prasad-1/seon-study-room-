@@ -340,12 +340,6 @@ html, body {
   border-color: #fde68a;
 }
 
-.status-pill.water {
-  background-color: var(--tertiary-fixed);
-  color: var(--tertiary);
-  border-color: #bfdbfe;
-}
-
 .status-pill.coins {
   background: linear-gradient(135deg, #fef3c7 0%, #fde68a 100%);
   color: #92400e;
@@ -843,10 +837,6 @@ html, body {
     padding: 0 !important;
   }
 
-  .header-actions .status-pill.water {
-    display: none !important;
-  }
-
   .header-actions .status-pill.coins,
   .header-actions .status-pill.streak {
     flex: 1 1 0;
@@ -1262,75 +1252,6 @@ html, body {
 }
 
 /* ==========================================================================
-   Selectable Hydration Cup System
-   ========================================================================== */
-.hydration-matrix {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 0.65rem;
-  margin: 1rem 0;
-}
-
-.hydration-cup {
-  width: 46px;
-  height: 62px;
-  border-radius: 8px 8px 14px 14px;
-  border: 2px solid var(--hairline-border);
-  background-color: var(--surface-container-low);
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: flex-end;
-  padding-bottom: 0.35rem;
-  cursor: pointer;
-  position: relative;
-  overflow: hidden;
-  transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
-  user-select: none;
-}
-
-.hydration-cup:hover {
-  transform: translateY(-3px) scale(1.04);
-  border-color: var(--tertiary);
-}
-
-.hydration-cup.filled {
-  border-color: #3b82f6;
-  background-color: #eff6ff;
-}
-
-.cup-water-fill {
-  position: absolute;
-  bottom: 0;
-  left: 0;
-  right: 0;
-  height: 0%;
-  background: linear-gradient(180deg, #60a5fa 0%, #3b82f6 100%);
-  transition: height 0.35s cubic-bezier(0.16, 1, 0.3, 1);
-  z-index: 1;
-}
-
-.hydration-cup.filled .cup-water-fill {
-  height: 85%;
-}
-
-.cup-label {
-  font-family: 'Atkinson Hyperlegible Next', sans-serif;
-  font-size: 0.7rem;
-  font-weight: 700;
-  color: var(--secondary);
-  position: relative;
-  z-index: 2;
-}
-
-.hydration-cup.filled .cup-label {
-  color: #ffffff;
-  font-weight: 800;
-  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.2);
-}
-
-/* ==========================================================================
    Digital Sticker Swags Showcase
    ========================================================================== */
 .sticker-grid {
@@ -1599,10 +1520,6 @@ html, body {
   align-items: flex-start;
   gap: 0.85rem;
   animation: bannerSlideIn 0.35s cubic-bezier(0.16, 1, 0.3, 1) forwards;
-}
-
-.reminder-banner-toast.water {
-  border-color: #06b6d4;
 }
 
 .reminder-banner-toast.class {

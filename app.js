@@ -574,7 +574,7 @@ const ALL_50_STICKERS = [
     name: 'Baby Groot',
     universe: 'Marvel',
     phrase: 'I AM GROOT!',
-    quote: "I AM GROOT! (Translation: You are doing awesome, keep smiling and take a sip of water!)",
+    quote: "I AM GROOT! (Translation: You are doing awesome, keep smiling and take a mindful breather!)",
     desc: 'Gentle positive warmth and cheerful encouragement for rejuvenating study breaks.',
     tier: 'Guardian Swag',
     image: 'assets/stickers/groot.jpg',
@@ -687,23 +687,18 @@ const AppState = {
     year: '1st Year',
     companion: 'jinx', // 'jinx', 'max'
     streakDays: 0,
-    coins: 0,
-    waterLogged: 0,
-    waterGoal: 6
+    coins: 0
   },
 
   // Campus Bag Interactive Checklist
   bagChecklist: [
     { id: 'bag-1', text: 'Laptop charger & USB cable', checked: false },
     { id: 'bag-2', text: 'Math graphing notebook', checked: false },
-    { id: 'bag-3', text: 'Stainless steel water bottle', checked: false },
     { id: 'bag-4', text: 'Noise cancelling headphones', checked: false }
   ],
 
   // Reminder Preferences
-  waterRemindersEnabled: true,
   weeklyTracking: {
-    waterDays: {},
     dailyStudySeconds: {},
     marathonAwardedDates: {},
     weeklyStreakAwarded: null,
@@ -830,7 +825,6 @@ const AppState = {
   dailyHabits: [
     { id: 'dh-1', text: 'Brush teeth & morning routine', lastCompletedDate: null },
     { id: 'dh-2', text: 'Make study desk tidy & clean', lastCompletedDate: null },
-    { id: 'dh-3', text: 'Drink a glass of water after waking up', lastCompletedDate: null },
     { id: 'dh-4', text: 'Review lecture notes before sleep', lastCompletedDate: null },
     { id: 'dh-5', text: '25m Writing & Meditation (before sleep)', lastCompletedDate: null }
   ],
@@ -1033,7 +1027,6 @@ function renderBagChecklist() {
     AppState.bagChecklist = [
       { id: 'bag-1', text: 'Laptop charger & USB cable', checked: true },
       { id: 'bag-2', text: 'Math graphing notebook', checked: true },
-      { id: 'bag-3', text: 'Stainless steel water bottle', checked: true },
       { id: 'bag-4', text: 'Noise cancelling headphones', checked: false }
     ];
   }
@@ -1162,7 +1155,6 @@ function renderDailyHabits() {
     AppState.dailyHabits = [
       { id: 'dh-1', text: 'Brush teeth & morning routine', lastCompletedDate: null },
       { id: 'dh-2', text: 'Make study desk tidy & clean', lastCompletedDate: null },
-      { id: 'dh-3', text: 'Drink a glass of water after waking up', lastCompletedDate: null },
       { id: 'dh-4', text: 'Review lecture notes before sleep', lastCompletedDate: null }
     ];
   }
@@ -1981,10 +1973,6 @@ function applyStateData(parsed) {
     if (!AppState.user.name) AppState.user.name = 'Scholar';
     if (AppState.user.coins === undefined) AppState.user.coins = 0;
     if (AppState.user.streakDays === undefined) AppState.user.streakDays = 0;
-    if (AppState.user.waterLogged === undefined) AppState.user.waterLogged = 0;
-    if (AppState.user.waterGoal === undefined || AppState.user.waterGoal < 6) {
-      AppState.user.waterGoal = 6;
-    }
     if (AppState.user.companion !== 'max') {
       AppState.user.companion = 'jinx';
     }
@@ -1992,19 +1980,20 @@ function applyStateData(parsed) {
   }
 
   if (parsed.bagChecklist && Array.isArray(parsed.bagChecklist)) {
-    AppState.bagChecklist = parsed.bagChecklist;
+    AppState.bagChecklist = parsed.bagChecklist.filter(
+      item => !(item && item.id === 'bag-3' && item.text === 'Stainless steel water bottle')
+    );
   }
   if (parsed.dailyHabits && Array.isArray(parsed.dailyHabits)) {
-    AppState.dailyHabits = parsed.dailyHabits;
+    AppState.dailyHabits = parsed.dailyHabits.filter(
+      item => !(item && item.id === 'dh-3' && item.text === 'Drink a glass of water after waking up')
+    );
   }
   if (parsed.buildTodos && Array.isArray(parsed.buildTodos)) {
     AppState.buildTodos = parsed.buildTodos;
   }
   if (parsed.challenges && Array.isArray(parsed.challenges)) {
     AppState.challenges = parsed.challenges;
-  }
-  if (parsed.waterRemindersEnabled !== undefined) {
-    AppState.waterRemindersEnabled = parsed.waterRemindersEnabled;
   }
   if (parsed.weeklyTracking) {
     AppState.weeklyTracking = Object.assign({}, AppState.weeklyTracking, parsed.weeklyTracking);
@@ -2223,7 +2212,6 @@ function buildPersistPayload() {
     buildTodos: AppState.buildTodos || [],
     deletedTodoIds: AppState.deletedTodoIds || [],
     challenges: AppState.challenges,
-    waterRemindersEnabled: AppState.waterRemindersEnabled,
     weeklyTracking: AppState.weeklyTracking,
     sentNotificationKeys: AppState.sentNotificationKeys,
     deletedEventIds: AppState.deletedEventIds || [],
@@ -2717,7 +2705,6 @@ const ReminderEngine = {
       this.checkHomeworkReminders();
       this.checkTimetableReminders();
       this.checkDailyTimetableReminders();
-      this.checkWaterReminders();
       this.checkChallengeReminders();
       this.checkWeeklyAchievements();
     } catch (err) {
@@ -3084,49 +3071,6 @@ const ReminderEngine = {
     });
   },
 
-  checkWaterReminders() {
-    if (AppState.waterRemindersEnabled === false) {
-      updateWaterReminderUI();
-      return;
-    }
-    const goal = Math.max(6, AppState.user.waterGoal || 6);
-    if (AppState.user.waterLogged >= goal) {
-      updateWaterReminderUI();
-      return;
-    }
-
-    const now = new Date();
-    const nowMins = now.getHours() * 60 + now.getMinutes();
-    const todayStr = now.toISOString().split('T')[0];
-
-    const schedule = calculateWaterReminderSchedule();
-    if (schedule.length === 0) {
-      updateWaterReminderUI();
-      return;
-    }
-
-    schedule.forEach((slotMins, idx) => {
-      const diff = Math.abs(nowMins - slotMins);
-      if (diff <= 1) {
-        const slotHour = Math.floor(slotMins / 60);
-        const slotMin = slotMins % 60;
-        const key = `water-${todayStr}-slot-${slotHour}-${slotMin}`;
-        if (!AppState.sentNotificationKeys[key]) {
-          AppState.sentNotificationKeys[key] = Date.now();
-          persistState();
-          const glassNum = (AppState.user.waterLogged || 0) + idx + 1;
-          this.sendNotification(
-            `💧 Time to Hydrate! (Glass ${glassNum}/${goal})`,
-            `Time for your fresh sip! Drink glass ${glassNum} of ${goal} to keep your mind sharp and energized.`,
-            'water'
-          );
-        }
-      }
-    });
-
-    updateWaterReminderUI();
-  },
-
   cleanupOldNotificationKeys() {
     if (!AppState.sentNotificationKeys) return;
     const cutoff = Date.now() - (48 * 3600 * 1000); // 48 hours
@@ -3146,82 +3090,6 @@ const ReminderEngine = {
     }
   }
 };
-
-// Calculate Water Reminders Schedule (8:00 AM - 11:00 PM dynamic intervals)
-function calculateWaterReminderSchedule() {
-  if (AppState.waterRemindersEnabled === false) return [];
-  const goal = Math.max(6, AppState.user.waterGoal || 6);
-  const logged = Math.min(goal, AppState.user.waterLogged || 0);
-  const remainingGlasses = goal - logged;
-  if (remainingGlasses <= 0) return [];
-
-  const now = new Date();
-  const nowMins = now.getHours() * 60 + now.getMinutes();
-  const startWindowMins = 8 * 60;   // 8:00 AM (480 mins)
-  const endWindowMins = 23 * 60;    // 11:00 PM (1380 mins)
-
-  let baseMins = nowMins;
-  if (nowMins < startWindowMins) {
-    baseMins = startWindowMins;
-  }
-  if (baseMins >= endWindowMins) {
-    return [];
-  }
-
-  const totalRemainingMins = endWindowMins - baseMins;
-  const interval = totalRemainingMins / remainingGlasses;
-
-  const schedule = [];
-  for (let i = 1; i <= remainingGlasses; i++) {
-    const slotMins = Math.round(baseMins + interval * i);
-    schedule.push(slotMins);
-  }
-  return schedule;
-}
-
-function updateWaterReminderUI() {
-  const toggleBtn = document.getElementById('water-reminder-toggle-btn');
-  const nextText = document.getElementById('water-next-reminder-text');
-
-  if (toggleBtn) {
-    const active = AppState.waterRemindersEnabled !== false;
-    toggleBtn.className = `reminder-bell-btn ${active ? 'active' : 'muted'}`;
-    toggleBtn.title = active ? 'Hydration Reminders Active' : 'Hydration Reminders Muted';
-    toggleBtn.innerHTML = `<span class="material-symbols-outlined text-[16px]">${active ? 'notifications_active' : 'notifications_off'}</span>`;
-  }
-
-  if (nextText) {
-    if (AppState.waterRemindersEnabled === false) {
-      nextText.textContent = 'Reminders muted';
-    } else if (AppState.user.waterLogged >= AppState.user.waterGoal) {
-      nextText.textContent = '🎉 Daily goal completed!';
-    } else {
-      const schedule = calculateWaterReminderSchedule();
-      if (schedule.length > 0) {
-        const nextMins = schedule[0];
-        let hrs = Math.floor(nextMins / 60);
-        const mins = nextMins % 60;
-        const ampm = hrs >= 12 ? 'PM' : 'AM';
-        if (hrs > 12) hrs -= 12;
-        if (hrs === 0) hrs = 12;
-        nextText.textContent = `Next at ${hrs}:${mins < 10 ? '0' : ''}${mins} ${ampm}`;
-      } else {
-        nextText.textContent = 'Schedule active (8am-11pm)';
-      }
-    }
-  }
-}
-
-function toggleWaterReminders() {
-  AppState.waterRemindersEnabled = (AppState.waterRemindersEnabled === false) ? true : false;
-  persistState();
-  updateWaterReminderUI();
-  SoundSystem.playPop();
-  showToast(
-    AppState.waterRemindersEnabled ? '🔔 Water reminders enabled!' : '🔕 Water reminders muted',
-    AppState.waterRemindersEnabled ? 'notifications_active' : 'notifications_off'
-  );
-}
 
 function toggleTimetableReminders() {
   if (!AppState.timetable) AppState.timetable = {};
@@ -3561,176 +3429,6 @@ function isUserLoggedIn() {
 
 function requireAuth(actionName = 'perform this action') {
   return true;
-}
-
-// Render Water Tracker & Selectable Cup Matrix
-function updateWaterUI() {
-  const pillText = document.getElementById('water-pill-text');
-  const greetingWaterText = document.getElementById('greeting-water-text');
-  const countDisplay = document.getElementById('water-count-display');
-  const goalDisplay = document.getElementById('water-goal-display');
-  const goalInput = document.getElementById('water-goal-input');
-
-  if (pillText) {
-    pillText.textContent = `${AppState.user.waterLogged}/${AppState.user.waterGoal} Glasses`;
-  }
-  if (greetingWaterText) {
-    greetingWaterText.textContent = `Water goal: ${AppState.user.waterLogged} of ${AppState.user.waterGoal} glasses logged today`;
-  }
-  if (countDisplay) {
-    countDisplay.textContent = AppState.user.waterLogged;
-  }
-  if (goalDisplay) {
-    goalDisplay.textContent = AppState.user.waterGoal;
-  }
-  if (goalInput) {
-    goalInput.value = AppState.user.waterGoal;
-  }
-
-  renderHydrationCups();
-}
-
-function renderHydrationCups() {
-  const container = document.getElementById('hydration-cups-container');
-  if (!container) return;
-
-  const goal = Math.max(6, AppState.user.waterGoal || 6);
-  container.innerHTML = '';
-  for (let i = 1; i <= goal; i++) {
-    const isFilled = i <= (AppState.user.waterLogged || 0);
-    const cup = document.createElement('div');
-    cup.className = `hydration-cup ${isFilled ? 'filled' : ''}`;
-    cup.title = `Glass ${i}: Click to ${isFilled ? 'remove' : 'fill'}`;
-    cup.onclick = () => toggleSpecificCup(i);
-
-    cup.innerHTML = `
-      <div class="cup-water-fill"></div>
-      <span class="cup-label">${i}</span>
-    `;
-    container.appendChild(cup);
-  }
-}
-
-function toggleSpecificCup(cupNumber) {
-  if (!requireAuth('track hydration')) return;
-  const oldLogged = AppState.user.waterLogged || 0;
-  let newLogged = cupNumber;
-  if (cupNumber === oldLogged) {
-    newLogged = Math.max(0, oldLogged - 1);
-  }
-
-  const diff = newLogged - oldLogged;
-  AppState.user.waterLogged = newLogged;
-
-  if (diff > 0) {
-    addCoins(diff, 'Water sip');
-    SoundSystem.playPop(440 + newLogged * 25);
-  } else if (diff < 0) {
-    deductCoins(-diff, 'Water sip undone');
-    SoundSystem.playPop(350);
-  }
-
-  if (AppState.user.waterLogged >= AppState.user.waterGoal) {
-    AppState.user.waterLogged = AppState.user.waterGoal;
-    SoundSystem.playSuccessChime();
-    triggerConfetti();
-    showToast(`🌊 Daily Goal of ${AppState.user.waterGoal} glasses achieved! High energy unlocked!`, 'celebration');
-  } else {
-    showToast(`💧 ${AppState.user.waterLogged} of ${AppState.user.waterGoal} glasses drank today.`, 'water_drop');
-  }
-
-  if (!AppState.weeklyTracking.waterDays) AppState.weeklyTracking.waterDays = {};
-  const todayStr = new Date().toISOString().split('T')[0];
-  AppState.weeklyTracking.waterDays[todayStr] = AppState.user.waterLogged;
-
-  persistState();
-  updateWaterUI();
-  updateWaterReminderUI();
-}
-
-function changeWater(delta) {
-  if (!requireAuth('track hydration')) return;
-  if (delta > 0) {
-    AppState.user.waterLogged = (AppState.user.waterLogged || 0) + 1;
-    addCoins(1, 'Water sip');
-    SoundSystem.playPop(520);
-    if (AppState.user.waterLogged >= AppState.user.waterGoal) {
-      SoundSystem.playSuccessChime();
-      triggerConfetti();
-      showToast('🎉 Daily hydration goal achieved! Keep shining!', 'celebration');
-    } else {
-      showToast(`💧 +1 glass drank! (${AppState.user.waterLogged}/${AppState.user.waterGoal})`, 'water_drop');
-    }
-  } else if (delta < 0) {
-    if ((AppState.user.waterLogged || 0) > 0) {
-      AppState.user.waterLogged--;
-      deductCoins(1, 'Water sip undone');
-      SoundSystem.playPop(340);
-      showToast(`Removed 1 glass. (${AppState.user.waterLogged}/${AppState.user.waterGoal})`, 'remove');
-    }
-  }
-
-  if (!AppState.weeklyTracking.waterDays) AppState.weeklyTracking.waterDays = {};
-  const todayStr = new Date().toISOString().split('T')[0];
-  AppState.weeklyTracking.waterDays[todayStr] = AppState.user.waterLogged;
-
-  persistState();
-  updateWaterUI();
-  updateWaterReminderUI();
-}
-
-function resetWater() {
-  const modal = document.getElementById('reset-water-modal');
-  if (modal) {
-    modal.classList.add('open');
-    SoundSystem.playPop(340);
-  } else {
-    if (confirm('Are you sure you want to reset your logged water glasses for today, friend?')) {
-      confirmResetWater();
-    }
-  }
-}
-
-function closeResetWaterModal() {
-  const modal = document.getElementById('reset-water-modal');
-  if (modal) modal.classList.remove('open');
-}
-
-function confirmResetWater() {
-  const prev = AppState.user.waterLogged || 0;
-  if (prev > 0) {
-    deductCoins(prev, 'Water reset');
-  }
-  AppState.user.waterLogged = 0;
-  if (!AppState.weeklyTracking.waterDays) AppState.weeklyTracking.waterDays = {};
-  const todayStr = new Date().toISOString().split('T')[0];
-  AppState.weeklyTracking.waterDays[todayStr] = 0;
-
-  persistState();
-  updateWaterUI();
-  updateWaterReminderUI();
-  closeResetWaterModal();
-  SoundSystem.playPop(280);
-  showToast('💧 Water count reset to 0 for a fresh start!', 'refresh');
-}
-
-function sipWater() {
-  changeWater(1);
-}
-
-function setDailyWaterGoal(newGoal) {
-  const raw = parseInt(newGoal);
-  // User cannot reduce number of glasses less than 6
-  const goal = Math.max(6, Math.min(20, isNaN(raw) ? 6 : raw));
-  AppState.user.waterGoal = goal;
-  if (AppState.user.waterLogged > goal) {
-    AppState.user.waterLogged = goal;
-  }
-  persistState();
-  updateWaterUI();
-  updateWaterReminderUI();
-  SoundSystem.playPop(550);
-  showToast(`🎯 Daily hydration goal set to ${goal} glasses (minimum 6)!`, 'flag');
 }
 
 // Schedule Time Parsing for Chronological Sorting
@@ -5262,7 +4960,7 @@ function renderFocusAnalytics(tab = 'fully') {
           </div>
           <div>
             <h4 class="font-label-lg text-on-surface font-bold">Sanity & Focus Quotient: 96% (Optimal Rhythm)</h4>
-            <p class="font-body-sm text-on-surface-variant">Zero burnout detected. You take healthy hydration breathers between sprints.</p>
+            <p class="font-body-sm text-on-surface-variant">Zero burnout detected. You take healthy mindful breathers between sprints.</p>
           </div>
         </div>
         <button class="btn-pill btn-charcoal btn-sm text-xs font-bold shrink-0" onclick="switchAnalyticsTab('subject')">
@@ -6132,15 +5830,7 @@ function checkWeeklySwagAchievements(triggerCelebration = false) {
   if (!AppState.weeklyTracking.awardedWeeklySwags) AppState.weeklyTracking.awardedWeeklySwags = {};
   const awarded = AppState.weeklyTracking.awardedWeeklySwags;
 
-  // 1. Water discipline: at least 6 glasses every day of the week
-  const waterDays = Object.values(AppState.weeklyTracking.waterDays || {});
-  const waterQualified = waterDays.length >= 7 && waterDays.every(count => count >= 6);
-  if (waterQualified && !awarded[`water-${currentWeek}`]) {
-    awarded[`water-${currentWeek}`] = true;
-    awardRandomSticker('7-Day Water Discipline (6+ glasses daily)', triggerCelebration);
-  }
-
-  // 2. Full 7-Day Unbroken Streak
+  // 1. Full 7-Day Unbroken Streak
   const streakQualified = (AppState.user?.streakDays || 0) >= 7;
   if (streakQualified && !awarded[`streak-${currentWeek}`]) {
     awarded[`streak-${currentWeek}`] = true;
@@ -6173,17 +5863,12 @@ function updateHardToGetSwagUI() {
   const currentWeek = Math.floor(Date.now() / (7 * 24 * 3600 * 1000));
   const awarded = AppState.weeklyTracking?.awardedWeeklySwags || {};
 
-  const waterEl = document.getElementById('swag-water-status');
   const streakEl = document.getElementById('swag-streak-status');
   const marathonEl = document.getElementById('swag-marathon-status');
   const hwEl = document.getElementById('swag-hw-status');
   const focusEl = document.getElementById('swag-focus-status');
   const surgeEl = document.getElementById('swag-deepsurge-status');
 
-  if (waterEl) {
-    const isUnlocked = !!awarded[`water-${currentWeek}`];
-    waterEl.textContent = isUnlocked ? 'Unlocked (Week Complete)' : 'In Progress (Drink 6+ glasses daily)';
-  }
   if (streakEl) {
     const isUnlocked = !!awarded[`streak-${currentWeek}`];
     streakEl.textContent = isUnlocked ? 'Unlocked (7 Days Achieved)' : `${AppState.user?.streakDays || 0}/7 Days Active`;
@@ -6212,7 +5897,6 @@ function renderRewardsStats() {
   const totalTimeEl = document.getElementById('rewards-total-time');
   const streakDaysEl = document.getElementById('rewards-streak-days');
   const swagsCountEl = document.getElementById('rewards-swags-count');
-  const waterCountEl = document.getElementById('rewards-water-count');
 
   if (totalTimeEl) {
     const totalSec = AppState.analytics?.totalSecondsLogged || 0;
@@ -6227,9 +5911,6 @@ function renderRewardsStats() {
     const unlocked = (AppState.stickers || []).filter(s => s.unlocked).length;
     const total = (AppState.stickers || []).length;
     swagsCountEl.textContent = `${unlocked} / ${total}`;
-  }
-  if (waterCountEl) {
-    waterCountEl.textContent = `${AppState.user?.waterLogged || 0} Glasses`;
   }
 }
 
@@ -6326,11 +6007,9 @@ function openLocalSettingsModal() {
   if (!m) return;
   const nameInput = document.getElementById('setting-student-name');
   const majorInput = document.getElementById('setting-major');
-  const waterInput = document.getElementById('setting-water-goal');
 
   if (nameInput) nameInput.value = AppState.user?.name || '';
   if (majorInput) majorInput.value = AppState.user?.major || '';
-  if (waterInput) waterInput.value = Math.max(6, AppState.user?.waterGoal || 6);
 
   const currentComp = (AppState.user?.companion === 'max' || AppState.companion === 'max') ? 'max' : 'jinx';
   const compRadios = document.querySelectorAll('input[name="companion-choice"]');
@@ -6352,7 +6031,6 @@ function saveLocalSettings(e) {
   if (e && e.preventDefault) e.preventDefault();
   const nameInput = document.getElementById('setting-student-name');
   const majorInput = document.getElementById('setting-major');
-  const waterInput = document.getElementById('setting-water-goal');
   const compRadios = document.querySelectorAll('input[name="companion-choice"]');
 
   if (nameInput && nameInput.value.trim()) {
@@ -6360,10 +6038,6 @@ function saveLocalSettings(e) {
   }
   if (majorInput) {
     AppState.user.major = majorInput.value.trim() || 'General Studies';
-  }
-  if (waterInput) {
-    const rawGoal = parseInt(waterInput.value) || 6;
-    AppState.user.waterGoal = Math.max(6, Math.min(20, rawGoal)); // User cannot reduce below 6
   }
 
   let selectedComp = 'jinx';
@@ -6376,8 +6050,6 @@ function saveLocalSettings(e) {
   persistState();
   renderApp();
   updateCompanionUI();
-  updateWaterUI();
-  updateWaterReminderUI();
   closeLocalSettingsModal();
   SoundSystem.playSuccessChime();
   showToast('Settings saved to your study sanctuary!', 'tune');
@@ -7095,8 +6767,6 @@ function renderApp() {
   updateGreeting();
   updateCoinsUI();
   updateCompanionUI();
-  updateWaterUI();
-  updateWaterReminderUI();
   updateTimetableReminderUI();
   updateDailyTimetableReminderUI();
   updateTimerDisplay();
@@ -7173,23 +6843,19 @@ function factoryResetCleanState(promptUser = true) {
     year: '1st Year',
     companion: 'jinx',
     streakDays: 0,
-    coins: 0,
-    waterLogged: 0,
-    waterGoal: 6
+    coins: 0
   };
   AppState.companion = 'jinx';
 
   AppState.bagChecklist = [
     { id: 'bag-1', text: 'Laptop charger & USB cable', checked: false },
     { id: 'bag-2', text: 'Math graphing notebook', checked: false },
-    { id: 'bag-3', text: 'Stainless steel water bottle', checked: false },
     { id: 'bag-4', text: 'Noise cancelling headphones', checked: false }
   ];
 
   AppState.dailyHabits = [
     { id: 'dh-1', text: 'Brush teeth & morning routine', lastCompletedDate: null },
     { id: 'dh-2', text: 'Make study desk tidy & clean', lastCompletedDate: null },
-    { id: 'dh-3', text: 'Drink a glass of water after waking up', lastCompletedDate: null },
     { id: 'dh-4', text: 'Review lecture notes before sleep', lastCompletedDate: null },
     { id: 'dh-5', text: '25m Writing & Meditation (before sleep)', lastCompletedDate: null }
   ];
@@ -7215,9 +6881,7 @@ function factoryResetCleanState(promptUser = true) {
     }
   ];
 
-  AppState.waterRemindersEnabled = true;
   AppState.weeklyTracking = {
-    waterDays: {},
     dailyStudySeconds: {},
     marathonAwardedDates: {},
     weeklyStreakAwarded: null,
@@ -10823,12 +10487,6 @@ if (typeof module !== 'undefined' && module.exports) {
     renderAssignments,
     toggleAssignmentCompleted,
     applyHomeworkToFocusTimer,
-    setDailyWaterGoal,
-    changeWater,
-    confirmResetWater,
-    calculateWaterReminderSchedule,
-    updateWaterReminderUI,
-    toggleWaterReminders,
     toggleTimetableReminders,
     toggleEventReminder,
     toggleHomeworkReminder,
