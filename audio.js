@@ -6,64 +6,89 @@
 const SoundSystem = (function() {
   let ctx = null;
   let isMuted = false;
+  let masterVolume = 0.7; // 0.0 - 1.0 user slider
   let masterGain = null;
+  let sfxGain = null;
+  let ambientBusGain = null;
 
-  // Active ambient nodes
+  // Active ambient generator state
   let ambientNodes = null;
   let currentAmbientType = null;
+  let isAmbientPlayingFlag = false;
+  let startSessionToken = 0;
 
-  function initAudio() {
+  function ensureGraph() {
     if (!ctx) {
       const AudioCtx = window.AudioContext || window.webkitAudioContext;
-      if (AudioCtx) {
-        ctx = new AudioCtx();
-        masterGain = ctx.createGain();
-        masterGain.gain.setValueAtTime(0.35, ctx.currentTime);
-        masterGain.connect(ctx.destination);
-      }
+      if (!AudioCtx) return null;
+      ctx = new AudioCtx();
+      masterGain = ctx.createGain();
+      masterGain.gain.setValueAtTime(0.45, ctx.currentTime);
+      masterGain.connect(ctx.destination);
+
+      sfxGain = ctx.createGain();
+      sfxGain.gain.setValueAtTime(1.0, ctx.currentTime);
+      sfxGain.connect(masterGain);
+
+      ambientBusGain = ctx.createGain();
+      ambientBusGain.gain.setValueAtTime(isMuted ? 0 : masterVolume, ctx.currentTime);
+      ambientBusGain.connect(masterGain);
     }
-    if (ctx && ctx.state === 'suspended') {
-      ctx.resume();
+    return ctx;
+  }
+
+  function initAudio() {
+    const audioCtx = ensureGraph();
+    if (audioCtx && audioCtx.state === 'suspended') {
+      audioCtx.resume().catch(() => {});
     }
+    return audioCtx;
+  }
+
+  async function ensureReadyAsync() {
+    const audioCtx = ensureGraph();
+    if (!audioCtx) return null;
+    if (audioCtx.state === 'suspended') {
+      try {
+        await audioCtx.resume();
+      } catch (e) {}
+    }
+    return audioCtx;
   }
 
   // --- Sound Effects ---
   function playPop(freq = 440) {
-    if (isMuted) return;
     try {
-      initAudio();
-      if (!ctx) return;
-      const osc = ctx.createOscillator();
-      const gain = ctx.createGain();
-      
-      osc.type = 'sine';
-      osc.frequency.setValueAtTime(freq, ctx.currentTime);
-      osc.frequency.exponentialRampToValueAtTime(freq * 1.5, ctx.currentTime + 0.08);
+      const audioCtx = initAudio();
+      if (!audioCtx || audioCtx.state === 'suspended') return;
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
 
-      gain.gain.setValueAtTime(0.2, ctx.currentTime);
-      gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.09);
+      osc.type = 'sine';
+      osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
+      osc.frequency.exponentialRampToValueAtTime(freq * 1.5, audioCtx.currentTime + 0.08);
+
+      gain.gain.setValueAtTime(0.18, audioCtx.currentTime);
+      gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 0.09);
 
       osc.connect(gain);
-      gain.connect(masterGain);
+      gain.connect(sfxGain);
 
       osc.start();
-      osc.stop(ctx.currentTime + 0.09);
-    } catch (e) {
-      console.warn('Audio effect prevented:', e);
-    }
+      osc.stop(audioCtx.currentTime + 0.09);
+    } catch (e) {}
   }
 
   function playSuccessChime() {
-    if (isMuted) return;
     try {
-      initAudio();
-      if (!ctx) return;
+      const audioCtx = initAudio();
+      if (!audioCtx) return;
       const notes = [523.25, 659.25, 783.99, 1046.50]; // C5, E5, G5, C6
       notes.forEach((freq, idx) => {
-        const osc = ctx.createOscillator();
-        const gain = ctx.createGain();
-        const startTime = ctx.currentTime + idx * 0.09;
-        
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        const startTime = audioCtx.currentTime + idx * 0.09;
+
         osc.type = 'triangle';
         osc.frequency.setValueAtTime(freq, startTime);
 
@@ -71,7 +96,7 @@ const SoundSystem = (function() {
         gain.gain.exponentialRampToValueAtTime(0.001, startTime + 0.45);
 
         osc.connect(gain);
-        gain.connect(masterGain);
+        gain.connect(sfxGain);
 
         osc.start(startTime);
         osc.stop(startTime + 0.45);
@@ -80,48 +105,44 @@ const SoundSystem = (function() {
   }
 
   function playGentleBell() {
-    if (isMuted) return;
     try {
-      initAudio();
-      if (!ctx) return;
-      // Tibetan bowl harmonic frequencies
+      const audioCtx = initAudio();
+      if (!audioCtx) return;
       const freqs = [392.00, 784.00, 1176.00];
       freqs.forEach((f, i) => {
-        const osc = ctx.createOscillator();
-        const gain = ctx.createGain();
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
         osc.type = 'sine';
-        osc.frequency.setValueAtTime(f, ctx.currentTime);
+        osc.frequency.setValueAtTime(f, audioCtx.currentTime);
 
-        const initialVol = 0.25 / (i + 1);
-        gain.gain.setValueAtTime(initialVol, ctx.currentTime);
-        gain.gain.exponentialRampToValueAtTime(0.0001, ctx.currentTime + 3.5);
+        const initialVol = 0.22 / (i + 1);
+        gain.gain.setValueAtTime(initialVol, audioCtx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.0001, audioCtx.currentTime + 3.0);
 
         osc.connect(gain);
-        gain.connect(masterGain);
+        gain.connect(sfxGain);
 
         osc.start();
-        osc.stop(ctx.currentTime + 3.5);
+        osc.stop(audioCtx.currentTime + 3.0);
       });
     } catch (e) {}
   }
 
   function playFanfare() {
-    if (isMuted) return;
     try {
-      initAudio();
-      if (!ctx) return;
-      // Bright triumphant fanfare: C5, G5, C6, E6
+      const audioCtx = initAudio();
+      if (!audioCtx) return;
       const arpeggio = [523.25, 659.25, 783.99, 1046.50, 1318.51];
       arpeggio.forEach((f, i) => {
-        const osc = ctx.createOscillator();
-        const gain = ctx.createGain();
-        const t = ctx.currentTime + i * 0.11;
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        const t = audioCtx.currentTime + i * 0.11;
         osc.type = 'triangle';
         osc.frequency.setValueAtTime(f, t);
         gain.gain.setValueAtTime(0.2, t);
         gain.gain.exponentialRampToValueAtTime(0.001, t + 0.55);
         osc.connect(gain);
-        gain.connect(masterGain);
+        gain.connect(sfxGain);
         osc.start(t);
         osc.stop(t + 0.55);
       });
@@ -129,39 +150,65 @@ const SoundSystem = (function() {
   }
 
   // --- Ambient Generators ---
+  function disposeNodes(nodes) {
+    if (!nodes) return;
+    if (nodes.interval) clearInterval(nodes.interval);
+    if (nodes.initialTimeout) clearTimeout(nodes.initialTimeout);
+    if (nodes.gain && ctx) {
+      try {
+        nodes.gain.gain.cancelScheduledValues(ctx.currentTime);
+        nodes.gain.gain.setValueAtTime(Math.max(0.0001, nodes.gain.gain.value), ctx.currentTime);
+        nodes.gain.gain.exponentialRampToValueAtTime(0.0001, ctx.currentTime + 0.2);
+      } catch (e) {}
+    }
+    setTimeout(() => {
+      if (nodes.source) {
+        try { nodes.source.stop(); } catch (e) {}
+        try { nodes.source.disconnect(); } catch (e) {}
+      }
+      if (nodes.gain) {
+        try { nodes.gain.disconnect(); } catch (e) {}
+      }
+    }, 230);
+  }
+
   function stopAmbient() {
+    startSessionToken++;
     if (ambientNodes) {
-      if (ambientNodes.interval) clearInterval(ambientNodes.interval);
-      if (ambientNodes.source) {
-        try { ambientNodes.source.stop(); } catch (e) {}
-      }
-      if (ambientNodes.gain) {
-        ambientNodes.gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.5);
-      }
+      disposeNodes(ambientNodes);
       ambientNodes = null;
     }
     currentAmbientType = null;
+    isAmbientPlayingFlag = false;
   }
 
-  function startAmbient(type) {
-    initAudio();
-    if (!ctx) return;
-    if (currentAmbientType === type) {
+  async function startAmbient(type) {
+    if (!type || type === 'off') {
       stopAmbient();
-      return false; // Turned off
+      return false;
     }
-    stopAmbient();
-    currentAmbientType = type;
 
-    const ambientGain = ctx.createGain();
-    ambientGain.gain.setValueAtTime(0.001, ctx.currentTime);
-    ambientGain.gain.exponentialRampToValueAtTime(0.25, ctx.currentTime + 1.0);
-    ambientGain.connect(masterGain);
+    const token = ++startSessionToken;
+    const audioCtx = await ensureReadyAsync();
+    if (!audioCtx || token !== startSessionToken) return false;
+
+    // Stop any previous track without invalidating our own token
+    if (ambientNodes) {
+      disposeNodes(ambientNodes);
+      ambientNodes = null;
+    }
+
+    currentAmbientType = type;
+    isAmbientPlayingFlag = true;
+
+    const ambientGain = audioCtx.createGain();
+    ambientGain.gain.setValueAtTime(0.001, audioCtx.currentTime);
+    ambientGain.gain.exponentialRampToValueAtTime(0.55, audioCtx.currentTime + 0.65);
+    ambientGain.connect(ambientBusGain);
 
     if (type === 'rain') {
-      // Pink/Brownish noise generator with dual lowpass
-      const bufferSize = ctx.sampleRate * 2;
-      const noiseBuffer = ctx.createBuffer(1, bufferSize, ctx.sampleRate);
+      const bufferSize = audioCtx.sampleRate * 2;
+      const noiseBuffer = audioCtx.createBuffer(1, bufferSize, audioCtx.sampleRate);
       const output = noiseBuffer.getChannelData(0);
       let b0 = 0, b1 = 0, b2 = 0, b3 = 0, b4 = 0, b5 = 0, b6 = 0;
       for (let i = 0; i < bufferSize; i++) {
@@ -172,81 +219,80 @@ const SoundSystem = (function() {
         b3 = 0.86650 * b3 + white * 0.3104856;
         b4 = 0.55000 * b4 + white * 0.5329522;
         b5 = -0.7616 * b5 - white * 0.0168980;
-        output[i] = (b0 + b1 + b2 + b3 + b4 + b5 + b6 + white * 0.5362) * 0.08;
+        output[i] = (b0 + b1 + b2 + b3 + b4 + b5 + b6 + white * 0.5362) * 0.09;
         b6 = white * 0.115926;
       }
-      const whiteNoise = ctx.createBufferSource();
-      whiteNoise.buffer = noiseBuffer;
-      whiteNoise.loop = true;
+      const rainSource = audioCtx.createBufferSource();
+      rainSource.buffer = noiseBuffer;
+      rainSource.loop = true;
 
-      const filter = ctx.createBiquadFilter();
+      const filter = audioCtx.createBiquadFilter();
       filter.type = 'lowpass';
-      filter.frequency.setValueAtTime(800, ctx.currentTime);
+      filter.frequency.setValueAtTime(950, audioCtx.currentTime);
 
-      whiteNoise.connect(filter);
+      rainSource.connect(filter);
       filter.connect(ambientGain);
-      whiteNoise.start();
+      rainSource.start();
 
-      ambientNodes = { source: whiteNoise, gain: ambientGain };
+      ambientNodes = { source: rainSource, gain: ambientGain };
       return true;
     }
 
     if (type === 'fireplace') {
-      // Crackle simulation with filtered noise bursts & rumble
-      const bufferSize = ctx.sampleRate * 2;
-      const noiseBuffer = ctx.createBuffer(1, bufferSize, ctx.sampleRate);
+      const bufferSize = audioCtx.sampleRate * 2;
+      const noiseBuffer = audioCtx.createBuffer(1, bufferSize, audioCtx.sampleRate);
       const output = noiseBuffer.getChannelData(0);
       for (let i = 0; i < bufferSize; i++) {
-        output[i] = (Math.random() * 2 - 1) * 0.04;
+        output[i] = (Math.random() * 2 - 1) * 0.06;
       }
-      const noise = ctx.createBufferSource();
+      const noise = audioCtx.createBufferSource();
       noise.buffer = noiseBuffer;
       noise.loop = true;
 
-      const filter = ctx.createBiquadFilter();
+      const filter = audioCtx.createBiquadFilter();
       filter.type = 'lowpass';
-      filter.frequency.setValueAtTime(450, ctx.currentTime);
+      filter.frequency.setValueAtTime(480, audioCtx.currentTime);
       noise.connect(filter);
       filter.connect(ambientGain);
       noise.start();
 
-      // Intermittent crackles
+      const spawnCrackle = () => {
+        if (token !== startSessionToken || !isAmbientPlayingFlag || isMuted || audioCtx.state !== 'running') return;
+        const osc = audioCtx.createOscillator();
+        const popGain = audioCtx.createGain();
+        osc.type = 'triangle';
+        osc.frequency.setValueAtTime(220 + Math.random() * 1400, audioCtx.currentTime);
+        popGain.gain.setValueAtTime(0.05 + Math.random() * 0.07, audioCtx.currentTime);
+        popGain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 0.025 + Math.random() * 0.04);
+        osc.connect(popGain);
+        popGain.connect(ambientGain);
+        osc.start();
+        osc.stop(audioCtx.currentTime + 0.07);
+      };
+
       const crackleInterval = setInterval(() => {
-        if (!currentAmbientType || isMuted) return;
-        if (Math.random() > 0.4) {
-          const osc = ctx.createOscillator();
-          const popGain = ctx.createGain();
-          osc.type = 'triangle';
-          osc.frequency.setValueAtTime(200 + Math.random() * 1200, ctx.currentTime);
-          popGain.gain.setValueAtTime(0.04 + Math.random() * 0.06, ctx.currentTime);
-          popGain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.02 + Math.random() * 0.04);
-          osc.connect(popGain);
-          popGain.connect(ambientGain);
-          osc.start();
-          osc.stop(ctx.currentTime + 0.06);
-        }
-      }, 180);
+        if (Math.random() > 0.35) spawnCrackle();
+      }, 170);
 
       ambientNodes = { source: noise, gain: ambientGain, interval: crackleInterval };
       return true;
     }
 
     if (type === 'cafe') {
-      // Warm low frequency acoustic rumble & distant harmonic movement
-      const bufferSize = ctx.sampleRate * 3;
-      const noiseBuffer = ctx.createBuffer(1, bufferSize, ctx.sampleRate);
+      const bufferSize = audioCtx.sampleRate * 3;
+      const noiseBuffer = audioCtx.createBuffer(1, bufferSize, audioCtx.sampleRate);
       const output = noiseBuffer.getChannelData(0);
       for (let i = 0; i < bufferSize; i++) {
-        output[i] = (Math.random() * 2 - 1) * 0.03;
+        output[i] = (Math.random() * 2 - 1) * 0.065;
       }
-      const noise = ctx.createBufferSource();
+      const noise = audioCtx.createBufferSource();
       noise.buffer = noiseBuffer;
       noise.loop = true;
 
-      const filter = ctx.createBiquadFilter();
+      const filter = audioCtx.createBiquadFilter();
       filter.type = 'bandpass';
-      filter.frequency.setValueAtTime(320, ctx.currentTime);
-      filter.Q.setValueAtTime(1.5, ctx.currentTime);
+      filter.frequency.setValueAtTime(360, audioCtx.currentTime);
+      filter.Q.setValueAtTime(1.3, audioCtx.currentTime);
 
       noise.connect(filter);
       filter.connect(ambientGain);
@@ -257,99 +303,126 @@ const SoundSystem = (function() {
     }
 
     if (type === 'lofi') {
-      // Gentle soothing pentatonic notes playing in cycle
       const pentatonic = [261.63, 293.66, 329.63, 392.00, 440.00, 523.25];
       let step = 0;
-      const lofiInterval = setInterval(() => {
-        if (!currentAmbientType || isMuted) return;
+      const playNote = () => {
+        if (token !== startSessionToken || !isAmbientPlayingFlag || isMuted || audioCtx.state !== 'running') return;
         const note = pentatonic[(step++) % pentatonic.length];
-        const osc = ctx.createOscillator();
-        const noteGain = ctx.createGain();
+        const osc = audioCtx.createOscillator();
+        const noteGain = audioCtx.createGain();
         osc.type = 'sine';
-        osc.frequency.setValueAtTime(note, ctx.currentTime);
-        
-        noteGain.gain.setValueAtTime(0.08, ctx.currentTime);
-        noteGain.gain.exponentialRampToValueAtTime(0.0001, ctx.currentTime + 2.2);
+        osc.frequency.setValueAtTime(note, audioCtx.currentTime);
+
+        noteGain.gain.setValueAtTime(0.001, audioCtx.currentTime);
+        noteGain.gain.exponentialRampToValueAtTime(0.14, audioCtx.currentTime + 0.08);
+        noteGain.gain.exponentialRampToValueAtTime(0.0001, audioCtx.currentTime + 2.1);
 
         osc.connect(noteGain);
         noteGain.connect(ambientGain);
         osc.start();
-        osc.stop(ctx.currentTime + 2.3);
-      }, 2400);
+        osc.stop(audioCtx.currentTime + 2.2);
+      };
 
-      ambientNodes = { gain: ambientGain, interval: lofiInterval };
+      // Play immediate opening note so user hears feedback right away
+      const initialTimeout = setTimeout(playNote, 120);
+      const lofiInterval = setInterval(playNote, 2200);
+
+      ambientNodes = { gain: ambientGain, interval: lofiInterval, initialTimeout };
       return true;
     }
 
     if (type === 'birds') {
-      // Soft forest breeze background noise
-      const bufferSize = ctx.sampleRate * 2;
-      const noiseBuffer = ctx.createBuffer(1, bufferSize, ctx.sampleRate);
+      const bufferSize = audioCtx.sampleRate * 2;
+      const noiseBuffer = audioCtx.createBuffer(1, bufferSize, audioCtx.sampleRate);
       const output = noiseBuffer.getChannelData(0);
       for (let i = 0; i < bufferSize; i++) {
-        output[i] = (Math.random() * 2 - 1) * 0.015;
+        output[i] = (Math.random() * 2 - 1) * 0.025;
       }
-      const breeze = ctx.createBufferSource();
+      const breeze = audioCtx.createBufferSource();
       breeze.buffer = noiseBuffer;
       breeze.loop = true;
 
-      const filter = ctx.createBiquadFilter();
+      const filter = audioCtx.createBiquadFilter();
       filter.type = 'lowpass';
-      filter.frequency.setValueAtTime(400, ctx.currentTime);
+      filter.frequency.setValueAtTime(460, audioCtx.currentTime);
       breeze.connect(filter);
       filter.connect(ambientGain);
       breeze.start();
 
-      // Generative sweet nature bird chirps
-      const birdInterval = setInterval(() => {
-        if (!currentAmbientType || isMuted) return;
-        if (Math.random() > 0.3) {
-          const baseFreq = 2600 + Math.random() * 1200;
-          const chirpCount = Math.random() > 0.5 ? 2 : 1;
-          for (let c = 0; c < chirpCount; c++) {
-            const osc = ctx.createOscillator();
-            const chirpGain = ctx.createGain();
-            const startTime = ctx.currentTime + c * 0.09;
-            osc.type = 'sine';
-            osc.frequency.setValueAtTime(baseFreq, startTime);
-            osc.frequency.exponentialRampToValueAtTime(baseFreq + 800 + Math.random() * 600, startTime + 0.04);
-            osc.frequency.exponentialRampToValueAtTime(baseFreq - 200, startTime + 0.08);
+      const spawnChirp = () => {
+        if (token !== startSessionToken || !isAmbientPlayingFlag || isMuted || audioCtx.state !== 'running') return;
+        const baseFreq = 2600 + Math.random() * 1200;
+        const chirpCount = Math.random() > 0.45 ? 2 : 1;
+        for (let c = 0; c < chirpCount; c++) {
+          const osc = audioCtx.createOscillator();
+          const chirpGain = audioCtx.createGain();
+          const startTime = audioCtx.currentTime + c * 0.1;
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(baseFreq, startTime);
+          osc.frequency.exponentialRampToValueAtTime(baseFreq + 800 + Math.random() * 500, startTime + 0.045);
+          osc.frequency.exponentialRampToValueAtTime(baseFreq - 200, startTime + 0.09);
 
-            chirpGain.gain.setValueAtTime(0.001, startTime);
-            chirpGain.gain.exponentialRampToValueAtTime(0.06, startTime + 0.02);
-            chirpGain.gain.exponentialRampToValueAtTime(0.0001, startTime + 0.08);
+          chirpGain.gain.setValueAtTime(0.001, startTime);
+          chirpGain.gain.exponentialRampToValueAtTime(0.09, startTime + 0.02);
+          chirpGain.gain.exponentialRampToValueAtTime(0.0001, startTime + 0.095);
 
-            osc.connect(chirpGain);
-            chirpGain.connect(ambientGain);
-            osc.start(startTime);
-            osc.stop(startTime + 0.085);
-          }
+          osc.connect(chirpGain);
+          chirpGain.connect(ambientGain);
+          osc.start(startTime);
+          osc.stop(startTime + 0.1);
         }
-      }, 1400);
+      };
 
-      ambientNodes = { source: breeze, gain: ambientGain, interval: birdInterval };
+      const initialTimeout = setTimeout(spawnChirp, 200);
+      const birdInterval = setInterval(() => {
+        if (Math.random() > 0.25) spawnChirp();
+      }, 1450);
+
+      ambientNodes = { source: breeze, gain: ambientGain, interval: birdInterval, initialTimeout };
       return true;
     }
 
+    stopAmbient();
     return false;
   }
 
-  function toggleMute() {
-    isMuted = !isMuted;
-    if (masterGain && ctx) {
-      masterGain.gain.setValueAtTime(isMuted ? 0 : 0.35, ctx.currentTime);
+  function applyBusGain() {
+    if (ambientBusGain && ctx) {
+      const target = isMuted ? 0 : Math.max(0, Math.min(1, masterVolume));
+      ambientBusGain.gain.setTargetAtTime(target, ctx.currentTime, 0.05);
     }
+  }
+
+  function toggleMute() {
+    initAudio();
+    isMuted = !isMuted;
+    applyBusGain();
+    return isMuted;
+  }
+
+  function setMuted(muted) {
+    initAudio();
+    isMuted = !!muted;
+    applyBusGain();
     return isMuted;
   }
 
   function setVolume(level) {
-    if (masterGain && ctx) {
-      masterGain.gain.setValueAtTime(level, ctx.currentTime);
+    initAudio();
+    const numeric = Number(level);
+    if (!Number.isNaN(numeric)) {
+      masterVolume = Math.max(0, Math.min(1, numeric));
+      if (masterVolume > 0 && isMuted) {
+        isMuted = false;
+      }
+      applyBusGain();
     }
+    return masterVolume;
   }
 
   return {
     init: initAudio,
+    ensureReadyAsync,
     playPop,
     playSuccessChime,
     playGentleBell,
@@ -357,7 +430,11 @@ const SoundSystem = (function() {
     startAmbient,
     stopAmbient,
     toggleMute,
+    setMuted,
     setVolume,
+    getVolume: () => masterVolume,
+    isMuted: () => isMuted,
+    isAmbientPlaying: () => isAmbientPlayingFlag,
     getCurrentAmbient: () => currentAmbientType
   };
 })();

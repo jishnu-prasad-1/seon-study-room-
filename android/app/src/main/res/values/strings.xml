@@ -1,0 +1,8 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">Seon Study Room</string>
+    <string name="title_activity_main">Seon Study Room</string>
+    <string name="package_name">com.seon.studyroom</string>
+    <string name="custom_url_scheme">com.seon.studyroom</string>
+    <string name="widget_description">Today\'s Daily Timetable, Study Coins &amp; Homework</string>
+</resources>

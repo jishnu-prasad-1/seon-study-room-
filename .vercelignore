@@ -1,2 +1,12 @@
 server.js
 stitch_adaptive_student_life_assistant/
+android/
+www/
+.idea/
+*.exe
+*.cs
+*.bat
+*.ps1
+app.backup*.js
+scripts/
+local_state*.json

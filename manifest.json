@@ -1,0 +1,43 @@
+{
+  "id": "./",
+  "name": "Seon Study Room",
+  "short_name": "SeonStudy",
+  "description": "Adaptive Student Life Assistant & Solo Focus Sanctuary",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#fcf9f3",
+  "theme_color": "#b71326",
+  "orientation": "any",
+  "icons": [
+    {
+      "src": "assets/jinx.jpg",
+      "sizes": "192x192",
+      "type": "image/jpeg",
+      "purpose": "any"
+    },
+    {
+      "src": "assets/max.jpg",
+      "sizes": "512x512",
+      "type": "image/jpeg",
+      "purpose": "any"
+    }
+  ],
+  "shortcuts": [
+    {
+      "name": "Focus Room",
+      "short_name": "Focus",
+      "url": "./#timer"
+    },
+    {
+      "name": "Daily Timetable",
+      "short_name": "Daily Plan",
+      "url": "./#daily-timetable"
+    },
+    {
+      "name": "My Day",
+      "short_name": "My Day",
+      "url": "./#schedule"
+    }
+  ]
+}

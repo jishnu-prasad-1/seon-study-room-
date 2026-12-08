@@ -1,0 +1,35 @@
+{
+  "name": "seon-study-room",
+  "version": "2.0.0",
+  "description": "Adaptive Student Life Assistant - Playful Neo-Pop & Soft Neubrutalism Study Sanctuary (Windows Desktop App)",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "app": "cmd /c start SeonStudyRoom.exe",
+    "mobile:prepare": "node scripts/prepare-mobile.js",
+    "mobile:set-url": "node scripts/set-mobile-url.js",
+    "mobile:sync": "node scripts/prepare-mobile.js && npx cap sync android",
+    "mobile:open": "npx cap open android",
+    "mobile:apk": "node scripts/prepare-mobile.js && npx cap sync android && cd android && gradlew.bat assembleDebug"
+  },
+  "keywords": [
+    "student-assistant",
+    "focus-timer",
+    "study-sanctuary",
+    "desktop-app",
+    "local-first"
+  ],
+  "author": "",
+  "license": "MIT",
+  "dependencies": {
+    "@capacitor/app": "^8.1.2",
+    "@capacitor/local-notifications": "^8.3.1",
+    "@capacitor/status-bar": "^8.0.4",
+    "qrcode": "^1.5.4"
+  },
+  "devDependencies": {
+    "@capacitor/android": "^8.6.0",
+    "@capacitor/cli": "^8.6.0",
+    "@capacitor/core": "^8.6.0"
+  }
+}
