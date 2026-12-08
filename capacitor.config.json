@@ -11,7 +11,8 @@
       "*.firebaseapp.com",
       "*.googleapis.com",
       "accounts.google.com"
-    ]
+    ],
+    "url": "https://seon-study-jishnu.vercel.app"
   },
   "plugins": {
     "LocalNotifications": {
