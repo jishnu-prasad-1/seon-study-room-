@@ -1321,6 +1321,14 @@
             </p>
           </div>
           <div class="flex flex-wrap items-center gap-2">
+            <button id="daily-tt-apply-preset-btn" class="btn-pill btn-primary btn-md flex items-center gap-1.5 font-bold shadow-sm" onclick="applyUserRoutinePreset2026_2027()" type="button" title="Loads your Working Day &amp; Holiday routines + 2026-2027 Sunday/2nd Sat/2nd Sun rules &amp; Writing/Meditation daily habit">
+              <span class="material-symbols-outlined text-[18px]">auto_awesome</span>
+              <span>Apply Routine (2026–2027)</span>
+            </button>
+            <button class="btn-pill btn-soft btn-md flex items-center gap-1.5 font-bold" onclick="openManageRepeatRulesModal()" type="button" title="View or edit all active Repeat Rules">
+              <span class="material-symbols-outlined text-[18px]">repeat</span>
+              <span>Repeat Rules (<span id="daily-tt-rules-count">0</span>)</span>
+            </button>
             <button id="daily-tt-reminder-toggle-btn" class="reminder-bell-btn active" onclick="toggleDailyTimetableReminders()" type="button" title="Receive OS reminders 10m before &amp; at scheduled task time">
               <span class="material-symbols-outlined text-[18px]" id="daily-tt-reminder-icon">notifications_active</span>
               <span id="daily-tt-reminder-text">Task Alerts: ON</span>
@@ -1396,6 +1404,25 @@
                   <option value="personal">🌟 Personal / Health</option>
                   <option value="rest">☕ Break / Rest</option>
                 </select>
+              </div>
+
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                <div>
+                  <label class="form-label text-xs font-bold" for="daily-tt-repeat">Repeat Rule</label>
+                  <select id="daily-tt-repeat" class="form-select text-xs py-2 px-2.5" onchange="toggleDailyRepeatEndVisibility()">
+                    <option value="once">Once (Selected Date)</option>
+                    <option value="daily">🔁 Every Day</option>
+                    <option value="weekdays">💼 Working Days (Mon–Fri)</option>
+                    <option value="weekends">☀️ Holidays (Sat–Sun)</option>
+                    <option value="every_sunday">🚘 Every Sunday</option>
+                    <option value="second_saturday">🧼 2nd Saturday (Monthly)</option>
+                    <option value="second_sunday">💅 2nd Sunday (Monthly)</option>
+                  </select>
+                </div>
+                <div id="daily-tt-repeat-end-wrap" class="hidden">
+                  <label class="form-label text-xs font-bold" for="daily-tt-repeat-until">Repeat Until</label>
+                  <input type="date" id="daily-tt-repeat-until" class="form-input text-xs py-2 px-2" value="2027-12-31"/>
+                </div>
               </div>
 
               <div>
@@ -3279,6 +3306,7 @@
       <form onsubmit="handleSaveEditDailyTimetableTask(event)" class="flex flex-col gap-3.5">
         <input type="hidden" id="edit-daily-tt-id"/>
         <input type="hidden" id="edit-daily-tt-orig-date"/>
+        <input type="hidden" id="edit-daily-tt-is-rule" value="false"/>
 
         <div>
           <label class="form-label text-xs font-bold" for="edit-daily-tt-title">Task Title *</label>
@@ -3286,8 +3314,8 @@
         </div>
 
         <div class="grid grid-cols-3 gap-2">
-          <div>
-            <label class="form-label text-xs font-bold" for="edit-daily-tt-date">Date *</label>
+          <div id="edit-daily-tt-date-wrap">
+            <label class="form-label text-xs font-bold" for="edit-daily-tt-date" id="edit-daily-tt-date-label">Date *</label>
             <input type="date" id="edit-daily-tt-date" class="form-input text-xs py-2 px-2" required/>
           </div>
           <div>
@@ -3297,6 +3325,24 @@
           <div>
             <label class="form-label text-xs font-bold" for="edit-daily-tt-end">End</label>
             <input type="time" id="edit-daily-tt-end" class="form-input text-xs py-2 px-2"/>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-2 gap-2" id="edit-daily-tt-rule-fields" style="display:none;">
+          <div>
+            <label class="form-label text-xs font-bold" for="edit-daily-tt-repeat">Repeat Rule</label>
+            <select id="edit-daily-tt-repeat" class="form-select text-xs py-2 px-2.5">
+              <option value="daily">🔁 Every Day</option>
+              <option value="weekdays">💼 Working Days (Mon–Fri)</option>
+              <option value="weekends">☀️ Holidays (Sat–Sun)</option>
+              <option value="every_sunday">🚘 Every Sunday</option>
+              <option value="second_saturday">🧼 2nd Saturday</option>
+              <option value="second_sunday">💅 2nd Sunday</option>
+            </select>
+          </div>
+          <div>
+            <label class="form-label text-xs font-bold" for="edit-daily-tt-repeat-until">Until</label>
+            <input type="date" id="edit-daily-tt-repeat-until" class="form-input text-xs py-2 px-2" value="2027-12-31"/>
           </div>
         </div>
 
@@ -3321,11 +3367,50 @@
           <input type="checkbox" id="edit-daily-tt-reminder" class="w-4 h-4 accent-primary"/>
         </label>
 
-        <div class="flex items-center justify-end gap-2 pt-2 border-t border-hairline-border">
-          <button type="button" class="btn-pill btn-soft text-xs font-bold" onclick="closeEditDailyTimetableModal()">Cancel</button>
-          <button type="submit" class="btn-pill btn-primary text-xs font-bold">Save Task</button>
+        <div class="flex items-center justify-between gap-2 pt-2 border-t border-hairline-border">
+          <button type="button" id="edit-daily-tt-delete-rule-btn" class="btn-pill btn-soft text-red-600 text-xs font-bold hidden" onclick="deleteCurrentEditingRepeatRule()">Delete Rule</button>
+          <div class="flex items-center gap-2 ml-auto">
+            <button type="button" class="btn-pill btn-soft text-xs font-bold" onclick="closeEditDailyTimetableModal()">Cancel</button>
+            <button type="submit" class="btn-pill btn-primary text-xs font-bold">Save Task</button>
+          </div>
         </div>
       </form>
+    </div>
+  </div>
+
+  <!-- Modal: Manage Daily Routine Repeat Rules (2026-2027) -->
+  <div class="modal-backdrop" id="manage-repeat-rules-modal" style="display: none;">
+    <div class="modal-content max-w-xl max-h-[88vh] overflow-y-auto p-6 bg-surface-container-lowest border-2 border-hairline-border">
+      <button class="modal-close-btn" onclick="closeManageRepeatRulesModal()" type="button">
+        <span class="material-symbols-outlined text-[20px]">close</span>
+      </button>
+
+      <div class="flex items-center gap-3 mb-4 pb-3 border-b border-hairline-border">
+        <div class="w-10 h-10 rounded-full bg-primary-fixed text-primary flex items-center justify-center shrink-0">
+          <span class="material-symbols-outlined text-[22px]">repeat</span>
+        </div>
+        <div>
+          <h3 class="font-headline-md text-on-surface leading-tight">Routine Templates &amp; Repeat Rules</h3>
+          <p class="text-xs text-secondary">Automatically active across 2026 &amp; the full year 2027</p>
+        </div>
+      </div>
+
+      <div class="p-3 rounded-xl bg-surface-container-low border border-hairline-border mb-4 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+        <div class="text-xs text-on-surface-variant">
+          <strong>Your Routine Pack:</strong> Mon–Fri schedule, Weekend mornings, Every Sunday cleaning + Driving Bike/Car, 2nd Saturday Vehicle Wash, 2nd Sunday Nail Care (no fixed Girlfriend Call on holidays) + Daily Writing &amp; Meditation habit.
+        </div>
+        <button type="button" class="btn-pill btn-primary btn-sm text-xs font-bold shrink-0" onclick="applyUserRoutinePreset2026_2027(true)">
+          ✨ Re-Apply Routine
+        </button>
+      </div>
+
+      <div id="repeat-rules-list-container" class="flex flex-col gap-2.5 max-h-[45vh] overflow-y-auto pr-1">
+        <!-- Populated dynamically -->
+      </div>
+
+      <div class="flex items-center justify-end pt-3 mt-3 border-t border-hairline-border">
+        <button type="button" class="btn-pill btn-soft text-xs font-bold" onclick="closeManageRepeatRulesModal()">Done</button>
+      </div>
     </div>
   </div>
 
@@ -3360,8 +3445,8 @@
   <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
-  <script src="firebase-sync.js?v=20261208_02"></script>
-  <script src="audio.js?v=20261208_02"></script>
-  <script src="app.js?v=20261208_02"></script>
+  <script src="firebase-sync.js?v=20261208_03"></script>
+  <script src="audio.js?v=20261208_03"></script>
+  <script src="app.js?v=20261208_03"></script>
 </body>
 </html>

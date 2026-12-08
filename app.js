@@ -724,8 +724,10 @@ const AppState = {
   // Daily Schedule Timeline (Starts clean for user to fill)
   schedule: [],
 
-  // Daily Task Timetable (Date-keyed day-to-day planner alongside Weekly Class Timetable)
+  // Daily Task Timetable (Date-keyed + Repeating Routine Rules for 2026-2027)
   dailyTimetable: {},
+  dailyRoutineRules: [],
+  routinePreset2027Applied: false,
   dailyTimetableRemindersEnabled: true,
   selectedDailyTimetableDate: '',
 
@@ -829,7 +831,8 @@ const AppState = {
     { id: 'dh-1', text: 'Brush teeth & morning routine', lastCompletedDate: null },
     { id: 'dh-2', text: 'Make study desk tidy & clean', lastCompletedDate: null },
     { id: 'dh-3', text: 'Drink a glass of water after waking up', lastCompletedDate: null },
-    { id: 'dh-4', text: 'Review lecture notes before sleep', lastCompletedDate: null }
+    { id: 'dh-4', text: 'Review lecture notes before sleep', lastCompletedDate: null },
+    { id: 'dh-5', text: '25m Writing & Meditation (before sleep)', lastCompletedDate: null }
   ],
 
   // Rule Challenges with Mini & Big Calendar Consistency Trackers
@@ -2016,8 +2019,20 @@ function applyStateData(parsed) {
   if (parsed.dailyTimetable && typeof parsed.dailyTimetable === 'object' && !Array.isArray(parsed.dailyTimetable)) {
     AppState.dailyTimetable = parsed.dailyTimetable;
   }
+  if (Array.isArray(parsed.dailyRoutineRules)) {
+    AppState.dailyRoutineRules = parsed.dailyRoutineRules;
+  }
+  if (parsed.routinePreset2027Applied !== undefined) {
+    AppState.routinePreset2027Applied = !!parsed.routinePreset2027Applied;
+  }
   if (parsed.dailyTimetableRemindersEnabled !== undefined) {
     AppState.dailyTimetableRemindersEnabled = parsed.dailyTimetableRemindersEnabled;
+  }
+  // Smooth upgrade for existing cloud/backup accounts: seed 2026-2027 routine & Writing/Meditation daily habit once
+  if (!AppState.routinePreset2027Applied && (!Array.isArray(AppState.dailyRoutineRules) || AppState.dailyRoutineRules.length === 0)) {
+    ensureWritingMeditationDailyHabit();
+    AppState.dailyRoutineRules = getBuildPresetRoutineRules2026_2027();
+    AppState.routinePreset2027Applied = true;
   }
   if (parsed.ambientSettings && typeof parsed.ambientSettings === 'object') {
     AppState.ambientSettings = Object.assign({
@@ -2194,6 +2209,8 @@ function buildPersistPayload() {
     user: AppState.user,
     schedule: AppState.schedule,
     dailyTimetable: AppState.dailyTimetable || {},
+    dailyRoutineRules: Array.isArray(AppState.dailyRoutineRules) ? AppState.dailyRoutineRules : [],
+    routinePreset2027Applied: !!AppState.routinePreset2027Applied,
     dailyTimetableRemindersEnabled: AppState.dailyTimetableRemindersEnabled !== false,
     ambientSettings: AppState.ambientSettings || { sound: 'off', volume: 70, muted: false, syncWithTimer: true },
     assignments: AppState.assignments,
@@ -2272,9 +2289,7 @@ function syncAndroidWidgetFromState() {
   if (typeof window === 'undefined' || !window.Capacitor?.Plugins?.StudyWidgetBridge) return;
   try {
     const todayStr = getTodayDateString();
-    const todayTasks = (Array.isArray(AppState.dailyTimetable?.[todayStr]) ? AppState.dailyTimetable[todayStr] : [])
-      .slice()
-      .sort((a, b) => (a.startTime || '').localeCompare(b.startTime || ''));
+    const todayTasks = getDailyTimetableTasksForDate(todayStr);
 
     const doneCount = todayTasks.filter(t => t.completed).length;
     const summaryLines = todayTasks.slice(0, 4).map(t => {
@@ -2328,11 +2343,11 @@ async function syncNativeAndroidScheduledAlarms() {
     const scheduled = [];
     let nextId = 100001;
 
-    // 1. Daily Timetable tasks (today & next 2 days)
-    if (AppState.dailyTimetableRemindersEnabled !== false && AppState.dailyTimetable) {
+    // 1. Daily Timetable tasks (today & next 2 days, including 2026-2027 Repeat Rules!)
+    if (AppState.dailyTimetableRemindersEnabled !== false) {
       [0, 1, 2].forEach(offset => {
         const dStr = getDateOffsetStr(offset);
-        const list = Array.isArray(AppState.dailyTimetable[dStr]) ? AppState.dailyTimetable[dStr] : [];
+        const list = getDailyTimetableTasksForDate(dStr);
         list.forEach(t => {
           if (t.completed || t.reminderEnabled === false || !t.startTime) return;
           const [hh, mm] = String(t.startTime).split(':').map(n => parseInt(n, 10));
@@ -3026,10 +3041,9 @@ const ReminderEngine = {
 
   checkDailyTimetableReminders() {
     if (AppState.dailyTimetableRemindersEnabled === false) return;
-    if (!AppState.dailyTimetable || typeof AppState.dailyTimetable !== 'object') return;
     const now = new Date();
     const todayStr = getTodayDateString();
-    const tasks = Array.isArray(AppState.dailyTimetable[todayStr]) ? AppState.dailyTimetable[todayStr] : [];
+    const tasks = getDailyTimetableTasksForDate(todayStr);
     if (tasks.length === 0) return;
 
     const nowMins = now.getHours() * 60 + now.getMinutes();
@@ -6324,8 +6338,18 @@ function saveLocalSettings(e) {
 }
 
 // ============================================================================
-// DAILY TASK TIMETABLE ENGINE (Today, Tomorrow & Upcoming Date Planning)
+// DAILY TASK TIMETABLE + 2026-2027 REPEAT RULES ENGINE
 // ============================================================================
+const REPEAT_RULE_LABELS = {
+  once: 'Once',
+  daily: '🔁 Every Day',
+  weekdays: '💼 Mon–Fri',
+  weekends: '☀️ Holidays (Sat–Sun)',
+  every_sunday: '🚘 Every Sunday',
+  second_saturday: '🧼 2nd Saturday',
+  second_sunday: '💅 2nd Sunday'
+};
+
 function getDateOffsetStr(daysOffset = 0, baseDateStr = null) {
   const base = baseDateStr ? new Date(baseDateStr + 'T00:00:00') : new Date();
   const d = new Date(base.getFullYear(), base.getMonth(), base.getDate() + daysOffset);
@@ -6340,6 +6364,156 @@ function getSelectedDailyTimetableDate() {
     AppState.selectedDailyTimetableDate = getTodayDateString();
   }
   return AppState.selectedDailyTimetableDate;
+}
+
+function doesRuleMatchDate(rule, dateStr) {
+  if (!rule || !dateStr) return false;
+  const start = rule.startDate || '2026-01-01';
+  const end = rule.endDate || '2027-12-31';
+  if (dateStr < start || dateStr > end) return false;
+  if (Array.isArray(rule.excludedDates) && rule.excludedDates.includes(dateStr)) return false;
+
+  const parts = String(dateStr).split('-').map(n => parseInt(n, 10));
+  if (parts.length < 3 || parts.some(Number.isNaN)) return false;
+  const [y, m, d] = parts;
+  const dow = new Date(y, m - 1, d).getDay(); // 0=Sun, 1=Mon ... 6=Sat
+
+  switch (rule.recurrence) {
+    case 'daily':
+      return true;
+    case 'weekdays':
+      return dow >= 1 && dow <= 5;
+    case 'weekends':
+      return dow === 0 || dow === 6;
+    case 'every_sunday':
+      return dow === 0;
+    case 'second_saturday':
+      return dow === 6 && d >= 8 && d <= 14;
+    case 'second_sunday':
+      return dow === 0 && d >= 8 && d <= 14;
+    default:
+      return false;
+  }
+}
+
+function getDailyTimetableTasksForDate(dateStr) {
+  if (!dateStr) return [];
+  const oneOff = (Array.isArray(AppState.dailyTimetable?.[dateStr]) ? AppState.dailyTimetable[dateStr] : [])
+    .map(t => Object.assign({}, t, { isRule: false, recurrence: 'once' }));
+
+  const rules = (Array.isArray(AppState.dailyRoutineRules) ? AppState.dailyRoutineRules : [])
+    .filter(rule => doesRuleMatchDate(rule, dateStr))
+    .map(rule => ({
+      id: rule.id,
+      ruleId: rule.id,
+      isRule: true,
+      recurrence: rule.recurrence,
+      title: rule.title,
+      startTime: rule.startTime || '09:00',
+      endTime: rule.endTime || '',
+      category: rule.category || 'task',
+      notes: rule.notes || '',
+      reminderEnabled: rule.reminderEnabled !== false,
+      completed: Boolean(rule.completedDates && rule.completedDates[dateStr])
+    }));
+
+  return oneOff.concat(rules).sort((a, b) => (a.startTime || '').localeCompare(b.startTime || ''));
+}
+
+function getBuildPresetRoutineRules2026_2027() {
+  const startDate = '2026-12-08';
+  const endDate = '2027-12-31';
+  return [
+    // Working Days (Mon-Fri)
+    { id: 'rule-wkday-treadmill', title: '15m Treadmill Session', startTime: '06:30', endTime: '06:45', category: 'personal', notes: 'Wake up at 6:30 AM and hit the treadmill.', recurrence: 'weekdays', startDate, endDate, reminderEnabled: true, excludedDates: [], completedDates: {} },
+    { id: 'rule-wkday-prep', title: 'Bath, Brush, Dress & Breakfast (Catch College Bus)', startTime: '06:45', endTime: '07:30', category: 'task', notes: 'Quick prep before catching the college bus.', recurrence: 'weekdays', startDate, endDate, reminderEnabled: true, excludedDates: [], completedDates: {} },
+    { id: 'rule-wkday-break', title: 'Return Home Break', startTime: '18:00', endTime: '18:30', category: 'rest', notes: 'Decompress after reaching home from college.', recurrence: 'weekdays', startDate, endDate, reminderEnabled: true, excludedDates: [], completedDates: {} },
+    { id: 'rule-wkday-study', title: 'Evening Study Block', startTime: '18:30', endTime: '20:35', category: 'study', notes: 'Deep focus study session before gaming.', recurrence: 'weekdays', startDate, endDate, reminderEnabled: true, excludedDates: [], completedDates: {} },
+    { id: 'rule-wkday-gaming', title: 'Gaming Session (1.5 hrs)', startTime: '20:35', endTime: '22:05', category: 'rest', notes: 'Guilt-free gaming window.', recurrence: 'weekdays', startDate, endDate, reminderEnabled: true, excludedDates: [], completedDates: {} },
+    { id: 'rule-wkday-call', title: 'Call with Girlfriend', startTime: '22:05', endTime: '23:05', category: 'personal', notes: '1-hour evening catch-up call.', recurrence: 'weekdays', startDate, endDate, reminderEnabled: true, excludedDates: [], completedDates: {} },
+    { id: 'rule-wkday-winddown', title: 'Night Wind-Down → Do Writing & Meditation Habit → Sleep', startTime: '23:05', endTime: '23:30', category: 'personal', notes: 'Check off 25m Writing & Meditation in Build Yourself -> Daily Routine Habits. Sleep at 11:30 PM.', recurrence: 'weekdays', startDate, endDate, reminderEnabled: true, excludedDates: [], completedDates: {} },
+
+    // Holidays (Sat-Sun) — NO fixed girlfriend call time!
+    { id: 'rule-hol-morning', title: 'Wake Up, Exercise & Breakfast', startTime: '08:00', endTime: '08:50', category: 'personal', notes: 'Holiday morning start before productive midday.', recurrence: 'weekends', startDate, endDate, reminderEnabled: true, excludedDates: [], completedDates: {} },
+    { id: 'rule-hol-winddown', title: 'Holiday Wind-Down → Writing & Meditation Habit → Sleep 1:00 AM', startTime: '00:35', endTime: '01:00', category: 'personal', notes: 'Late-night 25m Writing & Meditation check before 1:00 AM sleep.', recurrence: 'weekends', startDate, endDate, reminderEnabled: true, excludedDates: [], completedDates: {} },
+
+    // Every Sunday
+    { id: 'rule-sun-clean', title: 'Room Cleaning', startTime: '09:30', endTime: '10:30', category: 'task', notes: 'Weekly Sunday room reset & tidy up.', recurrence: 'every_sunday', startDate, endDate, reminderEnabled: true, excludedDates: [], completedDates: {} },
+    { id: 'rule-sun-drive', title: 'Driving Bike / Car', startTime: '16:30', endTime: '17:30', category: 'personal', notes: 'Every Sunday practice/ride session.', recurrence: 'every_sunday', startDate, endDate, reminderEnabled: true, excludedDates: [], completedDates: {} },
+
+    // Every 2nd Saturday & 2nd Sunday (2026-2027)
+    { id: 'rule-2sat-wash', title: 'Vehicle Washing (2nd Saturday)', startTime: '17:00', endTime: '18:00', category: 'task', notes: '2nd Saturday evening bike/car wash.', recurrence: 'second_saturday', startDate, endDate, reminderEnabled: true, excludedDates: [], completedDates: {} },
+    { id: 'rule-2sun-nails', title: 'Nail Care (2nd Sunday)', startTime: '11:00', endTime: '11:30', category: 'personal', notes: 'Bi-monthly / 2nd Sunday grooming check.', recurrence: 'second_sunday', startDate, endDate, reminderEnabled: true, excludedDates: [], completedDates: {} }
+  ];
+}
+
+function ensureWritingMeditationDailyHabit() {
+  if (!Array.isArray(AppState.dailyHabits)) AppState.dailyHabits = [];
+  const hasWritingMeditation = AppState.dailyHabits.some(h =>
+    /writing/i.test(h.text || '') && /meditation/i.test(h.text || '')
+  );
+  if (!hasWritingMeditation) {
+    AppState.dailyHabits.push({
+      id: 'dh-5',
+      text: '25m Writing & Meditation (before sleep)',
+      lastCompletedDate: null
+    });
+  }
+}
+
+function applyUserRoutinePreset2026_2027(silentConfirm = false) {
+  if (!Array.isArray(AppState.dailyRoutineRules)) AppState.dailyRoutineRules = [];
+  const presetRules = getBuildPresetRoutineRules2026_2027();
+
+  // Preserve completion checkboxes & exclusions for rules that already exist
+  const existingMap = new Map(AppState.dailyRoutineRules.map(r => [r.id, r]));
+  const nonPresetRules = AppState.dailyRoutineRules.filter(r => !String(r.id).startsWith('rule-wkday-') && !String(r.id).startsWith('rule-hol-') && !String(r.id).startsWith('rule-sun-') && !String(r.id).startsWith('rule-2'));
+
+  const mergedPresets = presetRules.map(pr => {
+    const prev = existingMap.get(pr.id);
+    if (prev) {
+      return Object.assign({}, pr, {
+        completedDates: prev.completedDates || {},
+        excludedDates: prev.excludedDates || []
+      });
+    }
+    return pr;
+  });
+
+  AppState.dailyRoutineRules = mergedPresets.concat(nonPresetRules);
+  AppState.routinePreset2027Applied = true;
+
+  // Put Writing & Meditation onto Daily Routine Checklist
+  ensureWritingMeditationDailyHabit();
+
+  persistState();
+  renderDailyTimetable();
+  renderDailyHabits();
+  renderRepeatRulesModalList();
+  if (!silentConfirm) {
+    SoundSystem.playSuccessChime();
+    showToast('✨ Routine loaded for all of Dec 2026 & 2027 + Writing & Meditation added to Daily Routine Habits!', 'auto_awesome');
+  } else {
+    SoundSystem.playSuccessChime();
+    showToast('✨ Routine rules refreshed through Dec 31, 2027!', 'repeat');
+  }
+}
+
+function ensureDefaultRoutineInitializedOnce() {
+  if (!Array.isArray(AppState.dailyRoutineRules)) AppState.dailyRoutineRules = [];
+  ensureWritingMeditationDailyHabit();
+  if (!AppState.routinePreset2027Applied && AppState.dailyRoutineRules.length === 0) {
+    const presetRules = getBuildPresetRoutineRules2026_2027();
+    AppState.dailyRoutineRules = presetRules;
+    AppState.routinePreset2027Applied = true;
+    persistState();
+  }
+}
+
+function toggleDailyRepeatEndVisibility() {
+  const sel = document.getElementById('daily-tt-repeat')?.value || 'once';
+  const wrap = document.getElementById('daily-tt-repeat-end-wrap');
+  if (wrap) wrap.classList.toggle('hidden', sel === 'once');
 }
 
 function setDailyTimetablePresetDate(preset) {
@@ -6368,14 +6542,26 @@ function formatDailyTimetableDateHeading(dateStr) {
   const today = getDateOffsetStr(0);
   const tomorrow = getDateOffsetStr(1);
   const dayAfter = getDateOffsetStr(2);
-  const d = new Date(dateStr + 'T00:00:00');
+  const parts = String(dateStr).split('-').map(n => parseInt(n, 10));
+  const d = parts.length === 3 ? new Date(parts[0], parts[1] - 1, parts[2]) : new Date(dateStr);
   const readable = isNaN(d.getTime())
     ? dateStr
-    : d.toLocaleDateString(undefined, { weekday: 'short', month: 'short', day: 'numeric' });
+    : d.toLocaleDateString(undefined, { weekday: 'short', month: 'short', day: 'numeric', year: 'numeric' });
   if (dateStr === today) return `Today (${readable})`;
   if (dateStr === tomorrow) return `Tomorrow (${readable})`;
   if (dateStr === dayAfter) return `In 2 Days (${readable})`;
   return readable;
+}
+
+function getNextMatchingDateLabel(recurrence) {
+  const today = getTodayDateString();
+  for (let i = 0; i <= 40; i++) {
+    const candidate = getDateOffsetStr(i, today);
+    if (doesRuleMatchDate({ recurrence, startDate: today, endDate: '2027-12-31' }, candidate)) {
+      return candidate;
+    }
+  }
+  return null;
 }
 
 function renderDailyTimetable() {
@@ -6385,6 +6571,12 @@ function renderDailyTimetable() {
   if (!AppState.dailyTimetable || typeof AppState.dailyTimetable !== 'object') {
     AppState.dailyTimetable = {};
   }
+  if (!Array.isArray(AppState.dailyRoutineRules)) {
+    AppState.dailyRoutineRules = [];
+  }
+
+  const rulesCountEl = document.getElementById('daily-tt-rules-count');
+  if (rulesCountEl) rulesCountEl.textContent = AppState.dailyRoutineRules.length;
 
   const selDate = getSelectedDailyTimetableDate();
   const today = getDateOffsetStr(0);
@@ -6409,9 +6601,7 @@ function renderDailyTimetable() {
   if (formDateLabel) formDateLabel.textContent = `Scheduling for ${headingLabel}`;
   if (headingTitle) headingTitle.textContent = `${headingLabel.toUpperCase()} PLAN`;
 
-  const tasks = Array.isArray(AppState.dailyTimetable[selDate])
-    ? AppState.dailyTimetable[selDate].slice().sort((a, b) => (a.startTime || '').localeCompare(b.startTime || ''))
-    : [];
+  const tasks = getDailyTimetableTasksForDate(selDate);
 
   const doneCount = tasks.filter(t => t.completed).length;
   const totalCount = tasks.length;
@@ -6420,7 +6610,8 @@ function renderDailyTimetable() {
   const clearDoneBtn = document.getElementById('daily-tt-clear-done-btn');
   if (progBadge) progBadge.textContent = `${doneCount} / ${totalCount} Done`;
   if (progBar) progBar.style.width = `${totalCount > 0 ? Math.round((doneCount / totalCount) * 100) : 0}%`;
-  if (clearDoneBtn) clearDoneBtn.classList.toggle('hidden', doneCount === 0);
+  const hasOneOffDone = (AppState.dailyTimetable[selDate] || []).some(t => t.completed);
+  if (clearDoneBtn) clearDoneBtn.classList.toggle('hidden', !hasOneOffDone);
 
   const categoryMeta = {
     study: { label: '📚 Study', badge: 'pill-badge-coral' },
@@ -6435,7 +6626,7 @@ function renderDailyTimetable() {
       <div class="p-8 text-center rounded-2xl bg-surface-container-low border border-dashed border-hairline-border">
         <span class="material-symbols-outlined text-[40px] text-secondary opacity-60">event_available</span>
         <h4 class="font-headline-sm font-bold text-on-surface mt-2">No tasks scheduled for ${escapeHtml(headingLabel)}</h4>
-        <p class="text-xs text-secondary mt-1">Use the form to add time-blocked study goals, chores, or reminders for this day.</p>
+        <p class="text-xs text-secondary mt-1 mb-3">Add a block on the left or click "Apply Routine (2026–2027)" above to load your Weekday/Holiday/Sunday schedule.</p>
       </div>
     `;
   } else {
@@ -6443,14 +6634,16 @@ function renderDailyTimetable() {
       const cat = categoryMeta[t.category] || categoryMeta.task;
       const timeLabel = t.endTime ? `${t.startTime} – ${t.endTime}` : t.startTime;
       const isDone = !!t.completed;
+      const repeatLabel = t.isRule ? (REPEAT_RULE_LABELS[t.recurrence] || '🔁 Repeating') : '';
       return `
         <div class="daily-tt-task-row ${isDone ? 'is-done' : ''}">
           <div class="flex items-start gap-3 flex-1 min-w-0">
-            <input type="checkbox" class="w-5 h-5 mt-1 rounded accent-primary cursor-pointer shrink-0" ${isDone ? 'checked' : ''} onchange="toggleDailyTimetableTask('${selDate}', '${t.id}')" title="Check off task"/>
+            <input type="checkbox" class="w-5 h-5 mt-1 rounded accent-primary cursor-pointer shrink-0" ${isDone ? 'checked' : ''} onchange="toggleDailyTimetableTask('${selDate}', '${t.id}', ${t.isRule ? 'true' : 'false'})" title="Check off task"/>
             <div class="flex-1 min-w-0">
               <div class="flex flex-wrap items-center gap-1.5 mb-1">
                 <span class="pill-badge pill-badge-gray text-[11px] font-bold">🕒 ${escapeHtml(timeLabel || 'Anytime')}</span>
                 <span class="pill-badge ${cat.badge} text-[10px] font-bold">${cat.label}</span>
+                ${repeatLabel ? `<span class="pill-badge pill-badge-yellow text-[10px] font-bold">${escapeHtml(repeatLabel)}</span>` : ''}
                 ${t.reminderEnabled !== false ? `<span class="text-[11px] text-primary font-bold flex items-center gap-0.5" title="OS Notification active"><span class="material-symbols-outlined text-[13px]">notifications_active</span>Alert</span>` : ''}
               </div>
               <h4 class="font-headline-sm text-base font-bold ${isDone ? 'line-through text-secondary' : 'text-on-surface'}">${escapeHtml(t.title)}</h4>
@@ -6458,10 +6651,10 @@ function renderDailyTimetable() {
             </div>
           </div>
           <div class="flex items-center gap-1 shrink-0">
-            <button type="button" class="p-1.5 rounded-lg text-secondary hover:text-primary hover:bg-surface-container transition-colors" onclick="openEditDailyTimetableModal('${selDate}', '${t.id}')" title="Edit task">
+            <button type="button" class="p-1.5 rounded-lg text-secondary hover:text-primary hover:bg-surface-container transition-colors" onclick="openEditDailyTimetableModal('${selDate}', '${t.id}', ${t.isRule ? 'true' : 'false'})" title="${t.isRule ? 'Edit Repeat Rule' : 'Edit task'}">
               <span class="material-symbols-outlined text-[18px]">edit</span>
             </button>
-            <button type="button" class="p-1.5 rounded-lg text-secondary hover:text-red-600 hover:bg-red-50 transition-colors" onclick="deleteDailyTimetableTask('${selDate}', '${t.id}')" title="Delete task">
+            <button type="button" class="p-1.5 rounded-lg text-secondary hover:text-red-600 hover:bg-red-50 transition-colors" onclick="deleteDailyTimetableTask('${selDate}', '${t.id}', ${t.isRule ? 'true' : 'false'})" title="${t.isRule ? 'Remove from this day' : 'Delete task'}">
               <span class="material-symbols-outlined text-[18px]">delete</span>
             </button>
           </div>
@@ -6470,25 +6663,28 @@ function renderDailyTimetable() {
     }).join('');
   }
 
-  // Upcoming Dates Strip
+  // Upcoming Dates Strip (includes custom dated tasks + next Sunday / 2nd Sat / 2nd Sun quick jumps!)
   const upcomingStrip = document.getElementById('daily-tt-upcoming-dates-strip');
   if (upcomingStrip) {
-    const datesWithTasks = Object.keys(AppState.dailyTimetable)
-      .filter(d => d >= today && Array.isArray(AppState.dailyTimetable[d]) && AppState.dailyTimetable[d].length > 0)
-      .sort();
-    if (datesWithTasks.length === 0) {
-      upcomingStrip.innerHTML = `<span class="text-xs text-secondary italic">No upcoming dates planned yet.</span>`;
-    } else {
-      upcomingStrip.innerHTML = datesWithTasks.slice(0, 8).map(dStr => {
-        const count = AppState.dailyTimetable[dStr].length;
-        const done = AppState.dailyTimetable[dStr].filter(x => x.completed).length;
-        return `
-          <button type="button" class="daily-tt-date-chip ${dStr === selDate ? 'active' : ''}" onclick="setDailyTimetableDate('${dStr}')">
-            ${escapeHtml(formatDailyTimetableDateHeading(dStr))} • ${done}/${count}
-          </button>
-        `;
-      }).join('');
-    }
+    const customDates = Object.keys(AppState.dailyTimetable)
+      .filter(d => d >= today && Array.isArray(AppState.dailyTimetable[d]) && AppState.dailyTimetable[d].length > 0);
+    const specialDates = [
+      getNextMatchingDateLabel('every_sunday'),
+      getNextMatchingDateLabel('second_saturday'),
+      getNextMatchingDateLabel('second_sunday')
+    ].filter(Boolean);
+
+    const uniqueDates = Array.from(new Set([today, tomorrow, ...specialDates, ...customDates])).sort().slice(0, 8);
+    upcomingStrip.innerHTML = uniqueDates.map(dStr => {
+      const dayTasks = getDailyTimetableTasksForDate(dStr);
+      const count = dayTasks.length;
+      const done = dayTasks.filter(x => x.completed).length;
+      return `
+        <button type="button" class="daily-tt-date-chip ${dStr === selDate ? 'active' : ''}" onclick="setDailyTimetableDate('${dStr}')">
+          ${escapeHtml(formatDailyTimetableDateHeading(dStr))} • ${done}/${count}
+        </button>
+      `;
+    }).join('');
   }
 }
 
@@ -6498,6 +6694,8 @@ function handleAddDailyTimetableTask(e) {
   const startEl = document.getElementById('daily-tt-start');
   const endEl = document.getElementById('daily-tt-end');
   const catEl = document.getElementById('daily-tt-category');
+  const repeatEl = document.getElementById('daily-tt-repeat');
+  const repeatUntilEl = document.getElementById('daily-tt-repeat-until');
   const notesEl = document.getElementById('daily-tt-notes');
   const remEl = document.getElementById('daily-tt-reminder');
 
@@ -6505,6 +6703,33 @@ function handleAddDailyTimetableTask(e) {
   if (!title) return;
 
   const selDate = getSelectedDailyTimetableDate();
+  const recurrence = repeatEl?.value || 'once';
+
+  if (recurrence !== 'once') {
+    if (!Array.isArray(AppState.dailyRoutineRules)) AppState.dailyRoutineRules = [];
+    AppState.dailyRoutineRules.push({
+      id: 'rule-' + Date.now() + '-' + Math.random().toString(36).slice(2, 6),
+      title,
+      startTime: startEl?.value || '09:00',
+      endTime: endEl?.value || '',
+      category: catEl?.value || 'task',
+      notes: notesEl?.value?.trim() || '',
+      reminderEnabled: remEl ? remEl.checked : true,
+      recurrence,
+      startDate: selDate || '2026-12-08',
+      endDate: repeatUntilEl?.value || '2027-12-31',
+      excludedDates: [],
+      completedDates: {}
+    });
+    if (titleEl) titleEl.value = '';
+    if (notesEl) notesEl.value = '';
+    persistState();
+    renderDailyTimetable();
+    SoundSystem.playSuccessChime();
+    showToast(`Added Repeat Rule "${title}" (${REPEAT_RULE_LABELS[recurrence] || recurrence})!`, 'repeat');
+    return;
+  }
+
   if (!AppState.dailyTimetable || typeof AppState.dailyTimetable !== 'object') {
     AppState.dailyTimetable = {};
   }
@@ -6531,7 +6756,28 @@ function handleAddDailyTimetableTask(e) {
   showToast(`Added "${title}" to ${formatDailyTimetableDateHeading(selDate)}!`, 'event_note');
 }
 
-function toggleDailyTimetableTask(dateStr, taskId) {
+function toggleDailyTimetableTask(dateStr, taskId, isRule = false) {
+  if (isRule) {
+    const rule = (AppState.dailyRoutineRules || []).find(r => r.id === taskId);
+    if (!rule) return;
+    if (!rule.completedDates) rule.completedDates = {};
+    const nowDone = !rule.completedDates[dateStr];
+    if (nowDone) {
+      rule.completedDates[dateStr] = true;
+      addCoins(2, 'Daily routine block completed');
+      SoundSystem.playSuccessChime();
+      showToast(`Completed "${rule.title}" (+2 Coins)`, 'task_alt');
+    } else {
+      delete rule.completedDates[dateStr];
+      deductCoins(2, 'Daily routine block unchecked');
+      SoundSystem.playPop();
+      showToast(`Unchecked "${rule.title}" (-2 Coins)`, 'undo');
+    }
+    persistState();
+    renderDailyTimetable();
+    return;
+  }
+
   const list = AppState.dailyTimetable?.[dateStr];
   if (!Array.isArray(list)) return;
   const task = list.find(t => t.id === taskId);
@@ -6551,21 +6797,47 @@ function toggleDailyTimetableTask(dateStr, taskId) {
   renderDailyTimetable();
 }
 
-function openEditDailyTimetableModal(dateStr, taskId) {
-  const list = AppState.dailyTimetable?.[dateStr];
-  const task = Array.isArray(list) ? list.find(t => t.id === taskId) : null;
+function openEditDailyTimetableModal(dateStr, taskId, isRule = false) {
+  let task = null;
+  if (isRule) {
+    task = (AppState.dailyRoutineRules || []).find(r => r.id === taskId);
+  } else {
+    const list = AppState.dailyTimetable?.[dateStr];
+    task = Array.isArray(list) ? list.find(t => t.id === taskId) : null;
+  }
   if (!task) return;
 
   document.getElementById('edit-daily-tt-id').value = task.id;
   document.getElementById('edit-daily-tt-orig-date').value = dateStr;
+  document.getElementById('edit-daily-tt-is-rule').value = isRule ? 'true' : 'false';
   document.getElementById('edit-daily-tt-title').value = task.title || '';
-  document.getElementById('edit-daily-tt-date').value = dateStr;
   document.getElementById('edit-daily-tt-start').value = task.startTime || '09:00';
   document.getElementById('edit-daily-tt-end').value = task.endTime || '';
   document.getElementById('edit-daily-tt-category').value = task.category || 'study';
   document.getElementById('edit-daily-tt-notes').value = task.notes || '';
   document.getElementById('edit-daily-tt-reminder').checked = task.reminderEnabled !== false;
 
+  const dateWrap = document.getElementById('edit-daily-tt-date-wrap');
+  const ruleFields = document.getElementById('edit-daily-tt-rule-fields');
+  const delRuleBtn = document.getElementById('edit-daily-tt-delete-rule-btn');
+
+  if (isRule) {
+    document.getElementById('edit-daily-tt-date').value = task.startDate || '2026-12-08';
+    const dateLabel = document.getElementById('edit-daily-tt-date-label');
+    if (dateLabel) dateLabel.textContent = 'Start Date';
+    if (ruleFields) ruleFields.style.display = 'grid';
+    document.getElementById('edit-daily-tt-repeat').value = task.recurrence || 'weekdays';
+    document.getElementById('edit-daily-tt-repeat-until').value = task.endDate || '2027-12-31';
+    if (delRuleBtn) delRuleBtn.classList.remove('hidden');
+  } else {
+    document.getElementById('edit-daily-tt-date').value = dateStr;
+    const dateLabel = document.getElementById('edit-daily-tt-date-label');
+    if (dateLabel) dateLabel.textContent = 'Date *';
+    if (ruleFields) ruleFields.style.display = 'none';
+    if (delRuleBtn) delRuleBtn.classList.add('hidden');
+  }
+
+  if (dateWrap) dateWrap.style.display = 'block';
   const modal = document.getElementById('edit-daily-tt-modal');
   if (modal) modal.style.display = 'flex';
   SoundSystem.playPop();
@@ -6576,14 +6848,44 @@ function closeEditDailyTimetableModal() {
   if (modal) modal.style.display = 'none';
 }
 
+function deleteCurrentEditingRepeatRule() {
+  const id = document.getElementById('edit-daily-tt-id')?.value;
+  if (!id) return;
+  deleteRepeatRuleById(id);
+  closeEditDailyTimetableModal();
+}
+
 function handleSaveEditDailyTimetableTask(e) {
   if (e && e.preventDefault) e.preventDefault();
   const id = document.getElementById('edit-daily-tt-id')?.value;
   const origDate = document.getElementById('edit-daily-tt-orig-date')?.value;
-  const newDate = document.getElementById('edit-daily-tt-date')?.value || origDate;
+  const isRule = document.getElementById('edit-daily-tt-is-rule')?.value === 'true';
   const title = document.getElementById('edit-daily-tt-title')?.value?.trim();
-  if (!id || !origDate || !title) return;
+  if (!id || !title) return;
 
+  if (isRule) {
+    const rule = (AppState.dailyRoutineRules || []).find(r => r.id === id);
+    if (!rule) return;
+    rule.title = title;
+    rule.startDate = document.getElementById('edit-daily-tt-date')?.value || rule.startDate || '2026-12-08';
+    rule.endDate = document.getElementById('edit-daily-tt-repeat-until')?.value || '2027-12-31';
+    rule.recurrence = document.getElementById('edit-daily-tt-repeat')?.value || rule.recurrence;
+    rule.startTime = document.getElementById('edit-daily-tt-start')?.value || '09:00';
+    rule.endTime = document.getElementById('edit-daily-tt-end')?.value || '';
+    rule.category = document.getElementById('edit-daily-tt-category')?.value || 'task';
+    rule.notes = document.getElementById('edit-daily-tt-notes')?.value?.trim() || '';
+    rule.reminderEnabled = Boolean(document.getElementById('edit-daily-tt-reminder')?.checked);
+
+    closeEditDailyTimetableModal();
+    persistState();
+    renderDailyTimetable();
+    renderRepeatRulesModalList();
+    SoundSystem.playSuccessChime();
+    showToast(`Updated Repeat Rule "${title}" across 2026–2027!`, 'repeat');
+    return;
+  }
+
+  const newDate = document.getElementById('edit-daily-tt-date')?.value || origDate;
   const origList = AppState.dailyTimetable?.[origDate];
   if (!Array.isArray(origList)) return;
   const idx = origList.findIndex(t => t.id === id);
@@ -6615,7 +6917,19 @@ function handleSaveEditDailyTimetableTask(e) {
   showToast('Daily timetable task updated!', 'edit_calendar');
 }
 
-function deleteDailyTimetableTask(dateStr, taskId) {
+function deleteDailyTimetableTask(dateStr, taskId, isRule = false) {
+  if (isRule) {
+    const rule = (AppState.dailyRoutineRules || []).find(r => r.id === taskId);
+    if (!rule) return;
+    if (!Array.isArray(rule.excludedDates)) rule.excludedDates = [];
+    if (!rule.excludedDates.includes(dateStr)) rule.excludedDates.push(dateStr);
+    persistState();
+    renderDailyTimetable();
+    SoundSystem.playPop(320);
+    showToast(`Skipped "${rule.title}" on ${dateStr}. Use "Repeat Rules" to remove permanently.`, 'event_busy');
+    return;
+  }
+
   const list = AppState.dailyTimetable?.[dateStr];
   if (!Array.isArray(list)) return;
   const idx = list.findIndex(t => t.id === taskId);
@@ -6626,6 +6940,59 @@ function deleteDailyTimetableTask(dateStr, taskId) {
   renderDailyTimetable();
   SoundSystem.playPop(320);
   showToast(`Deleted "${removed.title}"`, 'delete');
+}
+
+function deleteRepeatRuleById(ruleId) {
+  if (!Array.isArray(AppState.dailyRoutineRules)) return;
+  const rule = AppState.dailyRoutineRules.find(r => r.id === ruleId);
+  AppState.dailyRoutineRules = AppState.dailyRoutineRules.filter(r => r.id !== ruleId);
+  persistState();
+  renderDailyTimetable();
+  renderRepeatRulesModalList();
+  SoundSystem.playPop(320);
+  if (rule) showToast(`Deleted Repeat Rule "${rule.title}"`, 'delete');
+}
+
+function openManageRepeatRulesModal() {
+  renderRepeatRulesModalList();
+  const modal = document.getElementById('manage-repeat-rules-modal');
+  if (modal) modal.style.display = 'flex';
+  SoundSystem.playPop();
+}
+
+function closeManageRepeatRulesModal() {
+  const modal = document.getElementById('manage-repeat-rules-modal');
+  if (modal) modal.style.display = 'none';
+}
+
+function renderRepeatRulesModalList() {
+  const container = document.getElementById('repeat-rules-list-container');
+  if (!container) return;
+  const rules = Array.isArray(AppState.dailyRoutineRules) ? AppState.dailyRoutineRules : [];
+  if (rules.length === 0) {
+    container.innerHTML = `<div class="p-6 text-center text-xs text-secondary">No repeat rules active yet. Click "Re-Apply Routine" above to load your 2026–2027 schedule!</div>`;
+    return;
+  }
+  container.innerHTML = rules.map(r => `
+    <div class="p-3 rounded-xl bg-surface-container-low border border-hairline-border flex items-center justify-between gap-2">
+      <div class="min-w-0 flex-1">
+        <div class="flex flex-wrap items-center gap-1.5 mb-0.5">
+          <span class="pill-badge pill-badge-yellow text-[10px] font-bold">${escapeHtml(REPEAT_RULE_LABELS[r.recurrence] || r.recurrence)}</span>
+          <span class="text-[11px] font-bold text-secondary">🕒 ${escapeHtml(r.startTime)}${r.endTime ? ' – ' + escapeHtml(r.endTime) : ''}</span>
+          <span class="text-[10px] text-secondary/80">(${escapeHtml(r.startDate || '2026-12-08')} → ${escapeHtml(r.endDate || '2027-12-31')})</span>
+        </div>
+        <div class="font-bold text-xs text-on-surface truncate">${escapeHtml(r.title)}</div>
+      </div>
+      <div class="flex items-center gap-1 shrink-0">
+        <button type="button" class="p-1.5 rounded-lg text-secondary hover:text-primary hover:bg-surface-container" onclick="closeManageRepeatRulesModal(); openEditDailyTimetableModal('${getSelectedDailyTimetableDate()}', '${r.id}', true);" title="Edit Repeat Rule">
+          <span class="material-symbols-outlined text-[16px]">edit</span>
+        </button>
+        <button type="button" class="p-1.5 rounded-lg text-secondary hover:text-red-600 hover:bg-red-50" onclick="deleteRepeatRuleById('${r.id}')" title="Delete Repeat Rule">
+          <span class="material-symbols-outlined text-[16px]">delete</span>
+        </button>
+      </div>
+    </div>
+  `).join('');
 }
 
 function clearCompletedDailyTimetableTasks() {
@@ -6777,8 +7144,11 @@ function factoryResetCleanState(promptUser = true) {
     { id: 'dh-1', text: 'Brush teeth & morning routine', lastCompletedDate: null },
     { id: 'dh-2', text: 'Make study desk tidy & clean', lastCompletedDate: null },
     { id: 'dh-3', text: 'Drink a glass of water after waking up', lastCompletedDate: null },
-    { id: 'dh-4', text: 'Review lecture notes before sleep', lastCompletedDate: null }
+    { id: 'dh-4', text: 'Review lecture notes before sleep', lastCompletedDate: null },
+    { id: 'dh-5', text: '25m Writing & Meditation (before sleep)', lastCompletedDate: null }
   ];
+  AppState.dailyRoutineRules = [];
+  AppState.routinePreset2027Applied = false;
 
   AppState.challenges = [
     {
@@ -6964,6 +7334,7 @@ if (typeof window !== 'undefined') {
 if (typeof window !== 'undefined' && typeof document !== 'undefined' && document.addEventListener) {
   const initApp = () => {
     loadSavedState();
+    ensureDefaultRoutineInitializedOnce();
     renderApp();
     setupAmbientControls();
 
@@ -10466,6 +10837,13 @@ if (typeof module !== 'undefined' && module.exports) {
     deleteDailyTimetableTask,
     clearCompletedDailyTimetableTasks,
     toggleDailyTimetableReminders,
+    doesRuleMatchDate,
+    getDailyTimetableTasksForDate,
+    applyUserRoutinePreset2026_2027,
+    openManageRepeatRulesModal,
+    closeManageRepeatRulesModal,
+    deleteRepeatRuleById,
+    toggleDailyRepeatEndVisibility,
     syncAndroidWidgetFromState,
     scheduleNativeAlarmsDebounced,
     setAmbientVolume,
