@@ -2430,10 +2430,15 @@
             </button>
             <label class="btn-pill btn-soft btn-sm text-xs font-bold flex items-center justify-center gap-1 cursor-pointer">
               <span class="material-symbols-outlined text-[15px]">upload_file</span>
-              <span>Import JSON</span>
+              <span>Import Full JSON</span>
               <input type="file" accept=".json" class="hidden" onchange="importUserData(this)"/>
             </label>
           </div>
+          <label class="btn-pill btn-primary btn-sm text-xs font-bold flex items-center justify-center gap-1.5 cursor-pointer w-full">
+            <span class="material-symbols-outlined text-[15px]">casino</span>
+            <span>Import Wheel Only (Movies, Games &amp; Reviews)</span>
+            <input type="file" accept=".json" class="hidden" onchange="importWheelOnlyData(this)"/>
+          </label>
         </div>
 
         <div class="flex justify-end pt-1 border-t border-hairline-border">
@@ -3445,8 +3450,8 @@
   <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
-  <script src="firebase-sync.js?v=20261208_03"></script>
-  <script src="audio.js?v=20261208_03"></script>
-  <script src="app.js?v=20261208_03"></script>
+  <script src="firebase-sync.js?v=20261208_04"></script>
+  <script src="audio.js?v=20261208_04"></script>
+  <script src="app.js?v=20261208_04"></script>
 </body>
 </html>

@@ -2058,25 +2058,25 @@ function applyStateData(parsed) {
     }
   }
 
-  // Ensure all 50 stickers are loaded and preserve unlocked states
-  const savedUnlockedMap = new Map();
+  // Only update stickers when the payload explicitly carries a stickers array (so Wheel-only imports never wipe stickers!)
   if (parsed.stickers && Array.isArray(parsed.stickers)) {
+    const savedUnlockedMap = new Map();
     parsed.stickers.forEach(s => {
       if (s.unlocked) savedUnlockedMap.set(s.id, true);
     });
+    AppState.stickers = ALL_50_STICKERS.map(stk => {
+      const copy = Object.assign({}, stk);
+      if (savedUnlockedMap.has(copy.id)) copy.unlocked = true;
+      return copy;
+    });
   }
-  AppState.stickers = ALL_50_STICKERS.map(stk => {
-    const copy = Object.assign({}, stk);
-    if (savedUnlockedMap.has(copy.id)) copy.unlocked = true;
-    return copy;
-  });
 
   if (parsed.analytics) {
     AppState.analytics = Object.assign(AppState.analytics, parsed.analytics);
   }
-  if (parsed.selectedAssignmentId) {
+  if (parsed.selectedAssignmentId !== undefined) {
     AppState.selectedAssignmentId = parsed.selectedAssignmentId;
-  } else {
+  } else if (Array.isArray(parsed.assignments)) {
     AppState.selectedAssignmentId = AppState.assignments[0]?.id || null;
   }
 
@@ -3311,9 +3311,55 @@ function importUserData(inputElement) {
       renderApp();
       triggerConfetti();
       SoundSystem.playFanfare();
-      showToast('🎉 Study Sanctuary state successfully restored!', 'cloud_done');
+      showToast(
+        imported?.wheelOnlyExport
+          ? '🎡 Spin The Wheel details restored (all other data untouched)!'
+          : '🎉 Study Sanctuary state successfully restored!',
+        'cloud_done'
+      );
     } catch (err) {
       showToast('Could not parse imported backup file.', 'error');
+    } finally {
+      if (inputElement) inputElement.value = '';
+    }
+  };
+  reader.readAsText(file);
+}
+
+function importWheelOnlyData(inputElement) {
+  if (!inputElement || !inputElement.files || !inputElement.files[0]) return;
+  const file = inputElement.files[0];
+  const reader = new FileReader();
+  reader.onload = (e) => {
+    try {
+      const imported = JSON.parse(e.target.result);
+      const wheelPayload = imported?.wheelState
+        ? {
+            wheelOnlyExport: true,
+            wheelState: imported.wheelState,
+            deletedMovieIds: imported.deletedMovieIds || [],
+            deletedGameIds: imported.deletedGameIds || []
+          }
+        : null;
+      if (!wheelPayload) {
+        showToast('No Spin The Wheel data found in this file.', 'warning');
+        return;
+      }
+      applyStateData(wheelPayload);
+      persistState();
+      if (typeof FirebaseSync !== 'undefined' && FirebaseSync.getCurrentUser && FirebaseSync.getCurrentUser()) {
+        FirebaseSync.pushLocalToCloudNow();
+      }
+      renderWheelUI();
+      triggerConfetti();
+      SoundSystem.playFanfare();
+      const movCount = (AppState.wheelState?.movies || []).length;
+      const gamCount = (AppState.wheelState?.games || []).length;
+      showToast(`🎡 Restored Spin The Wheel (${movCount} movies, ${gamCount} games & reviews) — all study data untouched!`, 'casino');
+    } catch (err) {
+      showToast('Could not parse backup JSON file.', 'error');
+    } finally {
+      if (inputElement) inputElement.value = '';
     }
   };
   reader.readAsText(file);
@@ -10850,6 +10896,7 @@ if (typeof module !== 'undefined' && module.exports) {
     toggleAmbientMute,
     toggleAmbientTimerSync,
     buildPersistPayload,
+    importWheelOnlyData,
     switchSettingsTab,
     openMobileLandscapeTimetableModal,
     closeMobileLandscapeTimetableModal,
