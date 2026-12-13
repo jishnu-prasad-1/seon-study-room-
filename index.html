@@ -3076,21 +3076,31 @@
 
         <!-- MODE 1: UNIVERSAL (Working Day vs Weekend/Holiday Times) -->
         <div id="habit-fields-universal" class="flex flex-col gap-3 p-3.5 rounded-2xl bg-surface-container-low border border-hairline-border">
-          <div class="flex items-center justify-between">
-            <span class="text-xs font-extrabold text-on-surface">💼 Working Day Time</span>
-            <label class="flex items-center gap-1.5 text-[11px] font-bold text-secondary cursor-pointer">
-              <input type="checkbox" id="habit-edit-same-holiday" class="accent-primary" onchange="toggleHabitSameHolidayTime(this.checked)"/>
-              <span>Same time on holidays</span>
-            </label>
+          <div class="flex flex-wrap items-center justify-between gap-2 pb-2 border-b border-hairline-border">
+            <span class="text-xs font-extrabold text-on-surface">Which Days?</span>
+            <select id="habit-edit-day-scope" class="form-select text-xs py-1 px-2.5 w-auto" onchange="updateHabitDayScopeUI()">
+              <option value="all">Every Day (Working &amp; Holiday)</option>
+              <option value="working">💼 Working Days Only</option>
+              <option value="holiday">☀️ Weekends &amp; Holidays Only</option>
+            </select>
           </div>
-          <div class="grid grid-cols-2 gap-2.5">
-            <div>
-              <label class="form-label text-[11px] font-bold" for="habit-edit-wk-start">Start *</label>
-              <input type="time" id="habit-edit-wk-start" class="form-input text-xs py-1.5 px-2.5" value="07:00" oninput="syncHabitHolidayIfSame()"/>
+          <div id="habit-working-time-wrap" class="flex flex-col gap-2.5">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-extrabold text-on-surface">💼 Working Day Time</span>
+              <label class="flex items-center gap-1.5 text-[11px] font-bold text-secondary cursor-pointer" id="habit-same-holiday-label">
+                <input type="checkbox" id="habit-edit-same-holiday" class="accent-primary" onchange="toggleHabitSameHolidayTime(this.checked)"/>
+                <span>Same time on holidays</span>
+              </label>
             </div>
-            <div>
-              <label class="form-label text-[11px] font-bold" for="habit-edit-wk-end">End</label>
-              <input type="time" id="habit-edit-wk-end" class="form-input text-xs py-1.5 px-2.5" value="07:05" oninput="syncHabitHolidayIfSame()"/>
+            <div class="grid grid-cols-2 gap-2.5">
+              <div>
+                <label class="form-label text-[11px] font-bold" for="habit-edit-wk-start">Start *</label>
+                <input type="time" id="habit-edit-wk-start" class="form-input text-xs py-1.5 px-2.5" value="07:00" oninput="syncHabitHolidayIfSame()"/>
+              </div>
+              <div>
+                <label class="form-label text-[11px] font-bold" for="habit-edit-wk-end">End</label>
+                <input type="time" id="habit-edit-wk-end" class="form-input text-xs py-1.5 px-2.5" value="07:05" oninput="syncHabitHolidayIfSame()"/>
+              </div>
             </div>
           </div>
 
@@ -3353,9 +3363,9 @@
   <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
-  <script src="quotes-500.js?v=20261213_01"></script>
-  <script src="firebase-sync.js?v=20261213_01"></script>
-  <script src="audio.js?v=20261213_01"></script>
-  <script src="app.js?v=20261213_01"></script>
+  <script src="quotes-500.js?v=20261213_02"></script>
+  <script src="firebase-sync.js?v=20261213_02"></script>
+  <script src="audio.js?v=20261213_02"></script>
+  <script src="app.js?v=20261213_02"></script>
 </body>
 </html>

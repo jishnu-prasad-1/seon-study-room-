@@ -815,6 +815,7 @@ const AppState = {
   buildDayModeOverrides: {},
   habitRemindersEnabled: true,
   habitMigrationV2Done: false,
+  personalPlanSeedV1Done: false,
   equippedStickerId: null,
   stickerSortOrder: 'default',
 
@@ -913,65 +914,8 @@ const AppState = {
   deletedGameIds: [],
   buildTodoFilter: 'all',
 
-  // Timed Daily Habits List (3 Modes: universal, specific_date, repeat_day)
-  dailyHabits: [
-    {
-      id: 'dh-1',
-      text: 'Brush teeth & morning routine',
-      mode: 'universal',
-      workingStart: '07:00',
-      workingEnd: '07:05',
-      holidayStart: '08:00',
-      holidayEnd: '08:05',
-      sameHolidayTime: false,
-      category: 'personal',
-      reminderEnabled: true,
-      completedDates: {},
-      lastCompletedDate: null
-    },
-    {
-      id: 'dh-2',
-      text: 'Make study desk tidy & clean',
-      mode: 'universal',
-      workingStart: '18:15',
-      workingEnd: '18:25',
-      holidayStart: '10:00',
-      holidayEnd: '10:15',
-      sameHolidayTime: false,
-      category: 'task',
-      reminderEnabled: true,
-      completedDates: {},
-      lastCompletedDate: null
-    },
-    {
-      id: 'dh-4',
-      text: 'Review lecture notes before sleep',
-      mode: 'universal',
-      workingStart: '22:15',
-      workingEnd: '22:35',
-      holidayStart: '22:45',
-      holidayEnd: '23:05',
-      sameHolidayTime: false,
-      category: 'study',
-      reminderEnabled: true,
-      completedDates: {},
-      lastCompletedDate: null
-    },
-    {
-      id: 'dh-5',
-      text: '25m Writing & Meditation (before sleep)',
-      mode: 'universal',
-      workingStart: '23:00',
-      workingEnd: '23:25',
-      holidayStart: '23:30',
-      holidayEnd: '23:55',
-      sameHolidayTime: false,
-      category: 'study',
-      reminderEnabled: true,
-      completedDates: {},
-      lastCompletedDate: null
-    }
-  ],
+  // Timed Daily Habits List (Working Days, Weekends/Holidays, 2nd Sat, Every Sun, 2nd Sun)
+  dailyHabits: getPersonalPlanHabits(),
 
   // Rule Challenges with Mini & Big Calendar Consistency Trackers
   challenges: [
@@ -1388,6 +1332,201 @@ function timeStrToMins(hhmm) {
   return h * 60 + m;
 }
 
+// Logical wake-to-sleep minutes: 00:00-04:59 counts as end of waking night (+24h)
+function toLogicalDayMins(mins) {
+  if (mins === null || mins === undefined || Number.isNaN(mins)) return null;
+  return mins < 300 ? mins + 1440 : mins;
+}
+
+function getPersonalPlanHabits() {
+  return [
+    {
+      id: 'plan-wk-treadmill',
+      text: '15m Treadmill Session',
+      mode: 'universal',
+      dayScope: 'working',
+      workingStart: '06:30',
+      workingEnd: '06:45',
+      holidayStart: '06:30',
+      holidayEnd: '06:45',
+      sameHolidayTime: true,
+      category: 'personal',
+      notes: 'Wake up at 6:30 AM for a 15-minute treadmill session.',
+      reminderEnabled: true,
+      completedDates: {},
+      lastCompletedDate: null
+    },
+    {
+      id: 'plan-wk-prep',
+      text: 'Bath, Brush, Dress & Breakfast (Catch College Bus)',
+      mode: 'universal',
+      dayScope: 'working',
+      workingStart: '06:45',
+      workingEnd: '07:30',
+      holidayStart: '06:45',
+      holidayEnd: '07:30',
+      sameHolidayTime: true,
+      category: 'task',
+      notes: 'Bath, brush teeth, get dressed & eat breakfast before catching the college bus.',
+      reminderEnabled: true,
+      completedDates: {},
+      lastCompletedDate: null
+    },
+    {
+      id: 'plan-wk-break',
+      text: 'Return Home Break',
+      mode: 'universal',
+      dayScope: 'working',
+      workingStart: '18:00',
+      workingEnd: '18:30',
+      holidayStart: '18:00',
+      holidayEnd: '18:30',
+      sameHolidayTime: true,
+      category: 'rest',
+      notes: 'Reach home at 6:00 PM and take a breather until 6:30 PM.',
+      reminderEnabled: true,
+      completedDates: {},
+      lastCompletedDate: null
+    },
+    {
+      id: 'plan-wk-study',
+      text: 'Evening Study Block',
+      mode: 'universal',
+      dayScope: 'working',
+      workingStart: '18:30',
+      workingEnd: '20:35',
+      holidayStart: '18:30',
+      holidayEnd: '20:35',
+      sameHolidayTime: true,
+      category: 'study',
+      notes: 'Deep evening study from 6:30 PM to 8:35 PM (2h 5m).',
+      reminderEnabled: true,
+      completedDates: {},
+      lastCompletedDate: null
+    },
+    {
+      id: 'plan-wk-gaming',
+      text: 'Gaming Session (1.5 hrs)',
+      mode: 'universal',
+      dayScope: 'working',
+      workingStart: '20:35',
+      workingEnd: '22:05',
+      holidayStart: '20:35',
+      holidayEnd: '22:05',
+      sameHolidayTime: true,
+      category: 'rest',
+      notes: '1.5 hours of gaming from 8:35 PM to 10:05 PM.',
+      reminderEnabled: true,
+      completedDates: {},
+      lastCompletedDate: null
+    },
+    {
+      id: 'plan-wk-call',
+      text: 'Call with Girlfriend (1 hr)',
+      mode: 'universal',
+      dayScope: 'working',
+      workingStart: '22:05',
+      workingEnd: '23:05',
+      holidayStart: '22:05',
+      holidayEnd: '23:05',
+      sameHolidayTime: true,
+      category: 'personal',
+      notes: '1-hour evening catch-up call (10:05 PM – 11:05 PM on working days; unfixed on holidays).',
+      reminderEnabled: true,
+      completedDates: {},
+      lastCompletedDate: null
+    },
+    {
+      id: 'plan-hol-morning',
+      text: 'Wake Up, Exercise & Breakfast',
+      mode: 'universal',
+      dayScope: 'holiday',
+      workingStart: '08:00',
+      workingEnd: '08:50',
+      holidayStart: '08:00',
+      holidayEnd: '08:50',
+      sameHolidayTime: true,
+      category: 'personal',
+      notes: 'Holiday start: wake at 8:00 AM, exercise & finish breakfast by 8:50 AM. Midday stays open for productive tasks.',
+      reminderEnabled: true,
+      completedDates: {},
+      lastCompletedDate: null
+    },
+    {
+      id: 'plan-winddown',
+      text: '25m Writing & Meditation (Wind-Down before Sleep)',
+      mode: 'universal',
+      dayScope: 'all',
+      workingStart: '23:05',
+      workingEnd: '23:30',
+      holidayStart: '00:35',
+      holidayEnd: '01:00',
+      sameHolidayTime: false,
+      category: 'study',
+      notes: '11:05 PM → 11:30 PM sleep on working days; 12:35 AM → 1:00 AM sleep on weekends & holidays.',
+      reminderEnabled: true,
+      completedDates: {},
+      lastCompletedDate: null
+    },
+    {
+      id: 'plan-2sat-wash',
+      text: 'Vehicle Washing (2nd Saturday)',
+      mode: 'repeat_day',
+      repeatDays: [6],
+      repeatOccurrence: '2nd',
+      startTime: '17:00',
+      endTime: '18:00',
+      category: 'task',
+      notes: 'Every 2nd Saturday evening vehicle wash.',
+      reminderEnabled: true,
+      completedDates: {},
+      lastCompletedDate: null
+    },
+    {
+      id: 'plan-sun-clean',
+      text: 'Room Cleaning (Every Sunday)',
+      mode: 'repeat_day',
+      repeatDays: [0],
+      repeatOccurrence: 'every',
+      startTime: '09:30',
+      endTime: '10:30',
+      category: 'task',
+      notes: 'Every Sunday weekly room reset & tidy up.',
+      reminderEnabled: true,
+      completedDates: {},
+      lastCompletedDate: null
+    },
+    {
+      id: 'plan-2sun-nails',
+      text: 'Nail Care (2nd Sunday)',
+      mode: 'repeat_day',
+      repeatDays: [0],
+      repeatOccurrence: '2nd',
+      startTime: '11:00',
+      endTime: '11:30',
+      category: 'personal',
+      notes: 'Every 2nd Sunday nail care & grooming.',
+      reminderEnabled: true,
+      completedDates: {},
+      lastCompletedDate: null
+    },
+    {
+      id: 'plan-sun-drive',
+      text: 'Driving Bike / Car (Every Sunday)',
+      mode: 'repeat_day',
+      repeatDays: [0],
+      repeatOccurrence: 'every',
+      startTime: '16:30',
+      endTime: '17:30',
+      category: 'personal',
+      notes: 'Every Sunday bike/car driving session.',
+      reminderEnabled: true,
+      completedDates: {},
+      lastCompletedDate: null
+    }
+  ];
+}
+
 function formatDurationMinutes(mins) {
   if (!mins || mins <= 0) return '0m';
   const h = Math.floor(mins / 60);
@@ -1424,6 +1563,7 @@ function normalizeHabitRecord(habit) {
   if (!habit || typeof habit !== 'object') return null;
   const copy = Object.assign({}, habit);
   if (!copy.mode) copy.mode = 'universal';
+  if (!copy.dayScope) copy.dayScope = 'all';
   if (!copy.completedDates || typeof copy.completedDates !== 'object') copy.completedDates = {};
   if (copy.lastCompletedDate && !copy.completedDates[copy.lastCompletedDate]) {
     copy.completedDates[copy.lastCompletedDate] = true;
@@ -1442,6 +1582,9 @@ function doesHabitMatchDate(habit, dateStr) {
 
   const mode = habit.mode || 'universal';
   if (mode === 'universal') {
+    const scope = habit.dayScope || 'all';
+    if (scope === 'working') return !isHolidayTimetableForDate(dateStr);
+    if (scope === 'holiday') return isHolidayTimetableForDate(dateStr);
     return true;
   }
   if (mode === 'specific_date') {
@@ -1510,8 +1653,8 @@ function getTimedHabitsForDate(dateStr) {
       });
     })
     .sort((a, b) => {
-      const aM = timeStrToMins(a.activeStartTime);
-      const bM = timeStrToMins(b.activeStartTime);
+      const aM = toLogicalDayMins(timeStrToMins(a.activeStartTime));
+      const bM = toLogicalDayMins(timeStrToMins(b.activeStartTime));
       if (aM === null && bM === null) return 0;
       if (aM === null) return 1;
       if (bM === null) return -1;
@@ -1522,6 +1665,8 @@ function getTimedHabitsForDate(dateStr) {
 function formatRepeatHabitBadge(habit) {
   const mode = habit.mode || 'universal';
   if (mode === 'universal') {
+    if (habit.dayScope === 'working') return '💼 Working Days';
+    if (habit.dayScope === 'holiday') return '☀️ Holidays & Weekends';
     const hasSplit = !habit.sameHolidayTime && habit.workingStart && habit.holidayStart && (habit.workingStart !== habit.holidayStart || habit.workingEnd !== habit.holidayEnd);
     return hasSplit ? '🔁 Universal (Split Times)' : '🔁 Universal (Daily)';
   }
@@ -1733,20 +1878,21 @@ function renderBuildLiveStatusStrip() {
   }
 
   const now = new Date();
-  const nowMins = now.getHours() * 60 + now.getMinutes();
+  const nowLogical = toLogicalDayMins(now.getHours() * 60 + now.getMinutes());
 
   let currentHabit = null;
   let nextHabit = null;
   let nextDiff = Infinity;
 
   habits.forEach(h => {
-    const startM = timeStrToMins(h.activeStartTime);
+    const startM = toLogicalDayMins(timeStrToMins(h.activeStartTime));
     if (startM === null) return;
-    const endM = timeStrToMins(h.activeEndTime) ?? (startM + 15);
-    if (!h.completed && nowMins >= startM && nowMins < endM && !currentHabit) {
-      currentHabit = { habit: h, startM, endM, minsLeft: endM - nowMins };
-    } else if (!h.completed && startM > nowMins && (startM - nowMins) < nextDiff) {
-      nextDiff = startM - nowMins;
+    let endM = toLogicalDayMins(timeStrToMins(h.activeEndTime));
+    if (endM === null || endM <= startM) endM = startM + 15;
+    if (!h.completed && nowLogical >= startM && nowLogical < endM && !currentHabit) {
+      currentHabit = { habit: h, startM, endM, minsLeft: endM - nowLogical };
+    } else if (!h.completed && startM > nowLogical && (startM - nowLogical) < nextDiff) {
+      nextDiff = startM - nowLogical;
       nextHabit = { habit: h, startM, endM, minsUntil: nextDiff };
     }
   });
@@ -1895,7 +2041,7 @@ function renderDailyHabits() {
   }
 
   const now = new Date();
-  const nowMins = now.getHours() * 60 + now.getMinutes();
+  const nowLogical = toLogicalDayMins(now.getHours() * 60 + now.getMinutes());
   const isViewingToday = selDate === todayStr;
 
   // Find next upcoming habit ID if viewing today
@@ -1904,9 +2050,9 @@ function renderDailyHabits() {
   if (isViewingToday) {
     habitsForDate.forEach(h => {
       if (h.completed || !h.activeStartTime) return;
-      const sm = timeStrToMins(h.activeStartTime);
-      if (sm !== null && sm > nowMins && (sm - nowMins) < minNextDiff) {
-        minNextDiff = sm - nowMins;
+      const sm = toLogicalDayMins(timeStrToMins(h.activeStartTime));
+      if (sm !== null && sm > nowLogical && (sm - nowLogical) < minNextDiff) {
+        minNextDiff = sm - nowLogical;
         nextHabitId = h.id;
       }
     });
@@ -1914,9 +2060,10 @@ function renderDailyHabits() {
 
   container.innerHTML = habitsForDate.map(habit => {
     const isDone = !!habit.completed;
-    const startM = timeStrToMins(habit.activeStartTime);
-    const endM = timeStrToMins(habit.activeEndTime) ?? (startM !== null ? startM + 15 : null);
-    const isNow = isViewingToday && !isDone && startM !== null && nowMins >= startM && nowMins < endM;
+    const startM = toLogicalDayMins(timeStrToMins(habit.activeStartTime));
+    let endM = toLogicalDayMins(timeStrToMins(habit.activeEndTime));
+    if (startM !== null && (endM === null || endM <= startM)) endM = startM + 15;
+    const isNow = isViewingToday && !isDone && startM !== null && nowLogical >= startM && nowLogical < endM;
     const isNext = isViewingToday && !isDone && !isNow && habit.id === nextHabitId;
 
     const timeLabel = habit.activeStartTime
@@ -2027,6 +2174,16 @@ function setHabitEditorMode(mode) {
   if (mode === 'repeat_day') updateHabitRepeatPreview();
 }
 
+function updateHabitDayScopeUI() {
+  const scope = document.getElementById('habit-edit-day-scope')?.value || 'all';
+  const wkWrap = document.getElementById('habit-working-time-wrap');
+  const holWrap = document.getElementById('habit-holiday-time-wrap');
+  const sameLbl = document.getElementById('habit-same-holiday-label');
+  if (wkWrap) wkWrap.classList.toggle('hidden', scope === 'holiday');
+  if (holWrap) holWrap.classList.toggle('hidden', scope === 'working');
+  if (sameLbl) sameLbl.classList.toggle('hidden', scope !== 'all');
+}
+
 function toggleHabitSameHolidayTime(isSame) {
   const wrap = document.getElementById('habit-holiday-time-wrap');
   if (wrap) wrap.classList.toggle('opacity-50', isSame);
@@ -2093,6 +2250,11 @@ function openHabitEditorModal(habitId = null) {
   document.getElementById('habit-edit-reminder').checked = existing ? (existing.reminderEnabled !== false) : true;
 
   // Mode 1 values
+  const scopeSel = document.getElementById('habit-edit-day-scope');
+  if (scopeSel) {
+    scopeSel.value = existing?.dayScope || 'all';
+    updateHabitDayScopeUI();
+  }
   document.getElementById('habit-edit-wk-start').value = existing?.workingStart || existing?.startTime || '07:00';
   document.getElementById('habit-edit-wk-end').value = existing?.workingEnd || existing?.endTime || '07:15';
   document.getElementById('habit-edit-hol-start').value = existing?.holidayStart || existing?.workingStart || existing?.startTime || '08:00';
@@ -2155,12 +2317,28 @@ function handleSaveHabitEditor(e) {
   };
 
   if (mode === 'universal') {
+    const scope = document.getElementById('habit-edit-day-scope')?.value || 'all';
     const sameHol = Boolean(document.getElementById('habit-edit-same-holiday')?.checked);
-    record.workingStart = document.getElementById('habit-edit-wk-start')?.value || '07:00';
-    record.workingEnd = document.getElementById('habit-edit-wk-end')?.value || '';
-    record.sameHolidayTime = sameHol;
-    record.holidayStart = sameHol ? record.workingStart : (document.getElementById('habit-edit-hol-start')?.value || record.workingStart);
-    record.holidayEnd = sameHol ? record.workingEnd : (document.getElementById('habit-edit-hol-end')?.value || record.workingEnd);
+    record.dayScope = scope;
+    if (scope === 'holiday') {
+      record.holidayStart = document.getElementById('habit-edit-hol-start')?.value || '08:00';
+      record.holidayEnd = document.getElementById('habit-edit-hol-end')?.value || '';
+      record.workingStart = record.holidayStart;
+      record.workingEnd = record.holidayEnd;
+      record.sameHolidayTime = true;
+    } else if (scope === 'working') {
+      record.workingStart = document.getElementById('habit-edit-wk-start')?.value || '07:00';
+      record.workingEnd = document.getElementById('habit-edit-wk-end')?.value || '';
+      record.holidayStart = record.workingStart;
+      record.holidayEnd = record.workingEnd;
+      record.sameHolidayTime = true;
+    } else {
+      record.workingStart = document.getElementById('habit-edit-wk-start')?.value || '07:00';
+      record.workingEnd = document.getElementById('habit-edit-wk-end')?.value || '';
+      record.sameHolidayTime = sameHol;
+      record.holidayStart = sameHol ? record.workingStart : (document.getElementById('habit-edit-hol-start')?.value || record.workingStart);
+      record.holidayEnd = sameHol ? record.workingEnd : (document.getElementById('habit-edit-hol-end')?.value || record.workingEnd);
+    }
   } else if (mode === 'specific_date') {
     const specDate = document.getElementById('habit-edit-specific-date')?.value || getSelectedBuildDate();
     record.specificDate = specDate;
@@ -3367,6 +3545,9 @@ function applyStateData(parsed) {
   if (parsed.habitMigrationV2Done !== undefined) {
     AppState.habitMigrationV2Done = !!parsed.habitMigrationV2Done;
   }
+  if (parsed.personalPlanSeedV1Done !== undefined) {
+    AppState.personalPlanSeedV1Done = !!parsed.personalPlanSeedV1Done;
+  }
   // Smooth one-time migration for any custom non-preset dailyTimetable / dailyRoutineRules into timed dailyHabits
   if (!AppState.habitMigrationV2Done) {
     const existingIds = new Set((AppState.dailyHabits || []).map(h => h.id));
@@ -3425,6 +3606,23 @@ function applyStateData(parsed) {
       });
     }
     AppState.habitMigrationV2Done = true;
+  }
+  // One-time injection of user's Working Days + Weekends/Holidays personal plan into Build Yourself timed habits
+  if (!AppState.personalPlanSeedV1Done) {
+    const oldGenericIds = new Set(['dh-1', 'dh-2', 'dh-4', 'dh-5']);
+    const existingList = Array.isArray(AppState.dailyHabits) ? AppState.dailyHabits : [];
+    const oldWinddown = existingList.find(h => h && h.id === 'dh-5');
+    const customOnly = existingList.filter(h => h && !oldGenericIds.has(h.id));
+    const customIds = new Set(customOnly.map(h => h.id));
+    const planItems = getPersonalPlanHabits().filter(p => !customIds.has(p.id)).map(p => {
+      if (p.id === 'plan-winddown' && oldWinddown) {
+        p.completedDates = Object.assign({}, oldWinddown.completedDates || {});
+        p.lastCompletedDate = oldWinddown.lastCompletedDate || null;
+      }
+      return p;
+    });
+    AppState.dailyHabits = planItems.concat(customOnly);
+    AppState.personalPlanSeedV1Done = true;
   }
   if (parsed.buildTodos && Array.isArray(parsed.buildTodos)) {
     AppState.buildTodos = parsed.buildTodos;
@@ -3625,6 +3823,7 @@ function buildPersistPayload() {
     buildDayModeOverrides: AppState.buildDayModeOverrides || {},
     habitRemindersEnabled: AppState.habitRemindersEnabled !== false,
     habitMigrationV2Done: !!AppState.habitMigrationV2Done,
+    personalPlanSeedV1Done: !!AppState.personalPlanSeedV1Done,
     equippedStickerId: AppState.equippedStickerId || null,
     stickerSortOrder: AppState.stickerSortOrder || 'default',
     ambientSettings: AppState.ambientSettings || { sound: 'off', volume: 70, muted: false, syncWithTimer: true },
@@ -3767,6 +3966,7 @@ async function syncNativeAndroidScheduledAlarms() {
           const [hh, mm] = String(t.startTime).split(':').map(n => parseInt(n, 10));
           if (Number.isNaN(hh) || Number.isNaN(mm)) return;
           const dt = new Date(dStr + 'T00:00:00');
+          if (hh < 5) dt.setDate(dt.getDate() + 1);
           dt.setHours(hh, mm, 0, 0);
           const atMs = dt.getTime();
           if (atMs - 10 * 60000 > nowMs) {
@@ -7719,64 +7919,8 @@ function factoryResetCleanState(promptUser = true) {
     { id: 'bag-4', text: 'Noise cancelling headphones', checked: false }
   ];
 
-  AppState.dailyHabits = [
-    {
-      id: 'dh-1',
-      text: 'Brush teeth & morning routine',
-      mode: 'universal',
-      workingStart: '07:00',
-      workingEnd: '07:05',
-      holidayStart: '08:00',
-      holidayEnd: '08:05',
-      sameHolidayTime: false,
-      category: 'personal',
-      reminderEnabled: true,
-      completedDates: {},
-      lastCompletedDate: null
-    },
-    {
-      id: 'dh-2',
-      text: 'Make study desk tidy & clean',
-      mode: 'universal',
-      workingStart: '18:15',
-      workingEnd: '18:25',
-      holidayStart: '10:00',
-      holidayEnd: '10:15',
-      sameHolidayTime: false,
-      category: 'task',
-      reminderEnabled: true,
-      completedDates: {},
-      lastCompletedDate: null
-    },
-    {
-      id: 'dh-4',
-      text: 'Review lecture notes before sleep',
-      mode: 'universal',
-      workingStart: '22:15',
-      workingEnd: '22:35',
-      holidayStart: '22:45',
-      holidayEnd: '23:05',
-      sameHolidayTime: false,
-      category: 'study',
-      reminderEnabled: true,
-      completedDates: {},
-      lastCompletedDate: null
-    },
-    {
-      id: 'dh-5',
-      text: '25m Writing & Meditation (before sleep)',
-      mode: 'universal',
-      workingStart: '23:00',
-      workingEnd: '23:25',
-      holidayStart: '23:30',
-      holidayEnd: '23:55',
-      sameHolidayTime: false,
-      category: 'study',
-      reminderEnabled: true,
-      completedDates: {},
-      lastCompletedDate: null
-    }
-  ];
+  AppState.dailyHabits = getPersonalPlanHabits();
+  AppState.personalPlanSeedV1Done = true;
   AppState.dayLogs = {};
   AppState.weeklyReports = [];
   AppState.buildDayModeOverrides = {};
@@ -11446,6 +11590,8 @@ if (typeof module !== 'undefined' && module.exports) {
     openHabitEditorModal,
     closeHabitEditorModal,
     handleSaveHabitEditor,
+    updateHabitDayScopeUI,
+    getPersonalPlanHabits,
     openWokeUpModal,
     closeWokeUpModal,
     handleWokeUpSubmit,
