@@ -615,6 +615,93 @@ const ALL_50_STICKERS = [
   }
 ];
 
+// Character Fame Pricing & Tier Metadata for the Coin Sticker Shop
+const STICKER_FAME_PRICING = {
+  'stk-34': { price: 3200, fameTier: 'Legendary Icon' }, // Spider-Man (Classic)
+  'stk-29': { price: 3200, fameTier: 'Legendary Icon' }, // Iron Man
+  'stk-14': { price: 3000, fameTier: 'Legendary Icon' }, // Batman
+  'stk-24': { price: 2800, fameTier: 'Legendary Icon' }, // Harry Potter
+  'stk-28': { price: 2600, fameTier: 'Legendary Icon' }, // Captain America
+  'stk-40': { price: 2600, fameTier: 'Legendary Icon' }, // Deadpool
+  'stk-1':  { price: 2500, fameTier: 'Legendary Icon' }, // Arthur Morgan
+  'stk-45': { price: 2500, fameTier: 'Legendary Icon' }, // Thanos
+
+  'stk-31': { price: 2100, fameTier: 'Superstar' },      // Thor (God of Thunder)
+  'stk-30': { price: 1900, fameTier: 'Superstar' },      // Thor (Mjolnir)
+  'stk-41': { price: 1900, fameTier: 'Superstar' },      // Doctor Strange
+  'stk-38': { price: 1900, fameTier: 'Superstar' },      // Miles Morales
+  'stk-15': { price: 1800, fameTier: 'Superstar' },      // Eleven
+  'stk-25': { price: 1800, fameTier: 'Superstar' },      // Hermione Granger
+  'stk-43': { price: 1800, fameTier: 'Superstar' },      // Loki
+  'stk-46': { price: 1700, fameTier: 'Superstar' },      // Venom
+  'stk-5':  { price: 1600, fameTier: 'Fan Favorite' },   // Jinx (Spark)
+  'stk-33': { price: 1600, fameTier: 'Fan Favorite' },   // Black Panther
+  'stk-42': { price: 1600, fameTier: 'Fan Favorite' },   // Wanda Maximoff
+  'stk-47': { price: 1500, fameTier: 'Fan Favorite' },   // Baby Groot
+  'stk-3':  { price: 1500, fameTier: 'Fan Favorite' },   // John Marston
+  'stk-37': { price: 1500, fameTier: 'Fan Favorite' },   // Iron Spider
+  'stk-35': { price: 1400, fameTier: 'Fan Favorite' },   // Spider-Man (Web-Slinger)
+  'stk-36': { price: 1400, fameTier: 'Fan Favorite' },   // Spider-Man (City Hero)
+  'stk-32': { price: 1300, fameTier: 'Fan Favorite' },   // Black Widow
+  'stk-21': { price: 1300, fameTier: 'Fan Favorite' },   // Steve Harrington
+  'stk-39': { price: 1200, fameTier: 'Fan Favorite' },   // Spider-Gwen
+  'stk-44': { price: 1200, fameTier: 'Fan Favorite' },   // Doctor Doom
+
+  'stk-16': { price: 1000, fameTier: 'Popular Hero' },   // Dustin Henderson
+  'stk-20': { price: 950,  fameTier: 'Popular Hero' },   // Jim Hopper
+  'stk-6':  { price: 950,  fameTier: 'Popular Hero' },   // Jinx (Fishbones)
+  'stk-7':  { price: 900,  fameTier: 'Popular Hero' },   // Jinx (Graffiti)
+  'stk-26': { price: 900,  fameTier: 'Popular Hero' },   // Ron Weasley
+  'stk-27': { price: 900,  fameTier: 'Popular Hero' },   // Lord Voldemort
+  'stk-19': { price: 850,  fameTier: 'Popular Hero' },   // Max Mayfield
+  'stk-23': { price: 850,  fameTier: 'Popular Hero' },   // Vecna
+  'stk-4':  { price: 850,  fameTier: 'Popular Hero' },   // John Marston (Dead Eye)
+  'stk-49': { price: 850,  fameTier: 'Collector Variant' }, // Zombie Iron Man
+  'stk-2':  { price: 800,  fameTier: 'Popular Hero' },   // Arthur Morgan (Campfire)
+  'stk-13': { price: 800,  fameTier: 'Popular Hero' },   // Trevor Philips
+  'stk-12': { price: 750,  fameTier: 'Rising Star' },    // Michael De Santa
+  'stk-11': { price: 750,  fameTier: 'Rising Star' },    // Franklin Clinton
+  'stk-50': { price: 750,  fameTier: 'Collector Variant' }, // Zombie Thor
+  'stk-8':  { price: 700,  fameTier: 'Rising Star' },    // Max Caulfield
+  'stk-48': { price: 700,  fameTier: 'Collector Variant' }, // Zombie Doctor Strange
+  'stk-9':  { price: 650,  fameTier: 'Rising Star' },    // Connor RK800
+  'stk-10': { price: 650,  fameTier: 'Rising Star' },    // Ghost Rider
+  'stk-18': { price: 650,  fameTier: 'Rising Star' },    // Mike Wheeler
+  'stk-22': { price: 600,  fameTier: 'Rising Star' },    // Nancy Wheeler
+  'stk-17': { price: 600,  fameTier: 'Rising Star' }     // Lucas Sinclair
+};
+
+ALL_50_STICKERS.forEach(stk => {
+  const meta = STICKER_FAME_PRICING[stk.id] || { price: 750, fameTier: 'Rising Star' };
+  stk.price = meta.price;
+  stk.fameTier = meta.fameTier;
+});
+
+function getStickerPrice(stk) {
+  if (!stk) return 750;
+  return Number(stk.price || STICKER_FAME_PRICING[stk.id]?.price || 750);
+}
+
+function getStickerFameTier(stk) {
+  if (!stk) return 'Rising Star';
+  return stk.fameTier || STICKER_FAME_PRICING[stk.id]?.fameTier || 'Rising Star';
+}
+
+function getMotivationalLine(preferPool = 'any') {
+  const bank = (typeof MOTIVATIONAL_QUOTES_500 !== 'undefined' && Array.isArray(MOTIVATIONAL_QUOTES_500) && MOTIVATIONAL_QUOTES_500.length > 0)
+    ? MOTIVATIONAL_QUOTES_500
+    : ["Small, steady steps today create monumental victories tomorrow."];
+
+  if (preferPool === 'companion') {
+    const pet = getActiveCompanion();
+    const petQuotes = pet?.dialogues?.welcome || [];
+    if (petQuotes.length > 0 && Math.random() < 0.35) {
+      return petQuotes[Math.floor(Math.random() * petQuotes.length)];
+    }
+  }
+  return bank[Math.floor(Math.random() * bank.length)];
+}
+
 // Mascot Pet Companions Data (Jinx from Arcane & Max from Life is Strange)
 const PETS_DATA = {
   jinx: {
@@ -700,6 +787,8 @@ const AppState = {
   // Reminder Preferences
   weeklyTracking: {
     dailyStudySeconds: {},
+    dailyFocusSessions: {},
+    dailyTasksCompleted: {},
     marathonAwardedDates: {},
     weeklyStreakAwarded: null,
     weeklyHomeworkCount: 0,
@@ -719,12 +808,15 @@ const AppState = {
   // Daily Schedule Timeline (Starts clean for user to fill)
   schedule: [],
 
-  // Daily Task Timetable (Date-keyed + Repeating Routine Rules for 2026-2027)
-  dailyTimetable: {},
-  dailyRoutineRules: [],
-  routinePreset2027Applied: false,
-  dailyTimetableRemindersEnabled: true,
-  selectedDailyTimetableDate: '',
+  // Build Yourself: Timed Habits, Wake/Sleep Logs, Day Mode Overrides & Sunday Weekly Reports
+  dayLogs: {},
+  weeklyReports: [],
+  selectedBuildDate: '',
+  buildDayModeOverrides: {},
+  habitRemindersEnabled: true,
+  habitMigrationV2Done: false,
+  equippedStickerId: null,
+  stickerSortOrder: 'default',
 
   // Focus Room Ambient Audio Preferences
   ambientSettings: {
@@ -821,12 +913,64 @@ const AppState = {
   deletedGameIds: [],
   buildTodoFilter: 'all',
 
-  // Daily Habits List (Auto-resets every day based on lastCompletedDate !== today)
+  // Timed Daily Habits List (3 Modes: universal, specific_date, repeat_day)
   dailyHabits: [
-    { id: 'dh-1', text: 'Brush teeth & morning routine', lastCompletedDate: null },
-    { id: 'dh-2', text: 'Make study desk tidy & clean', lastCompletedDate: null },
-    { id: 'dh-4', text: 'Review lecture notes before sleep', lastCompletedDate: null },
-    { id: 'dh-5', text: '25m Writing & Meditation (before sleep)', lastCompletedDate: null }
+    {
+      id: 'dh-1',
+      text: 'Brush teeth & morning routine',
+      mode: 'universal',
+      workingStart: '07:00',
+      workingEnd: '07:05',
+      holidayStart: '08:00',
+      holidayEnd: '08:05',
+      sameHolidayTime: false,
+      category: 'personal',
+      reminderEnabled: true,
+      completedDates: {},
+      lastCompletedDate: null
+    },
+    {
+      id: 'dh-2',
+      text: 'Make study desk tidy & clean',
+      mode: 'universal',
+      workingStart: '18:15',
+      workingEnd: '18:25',
+      holidayStart: '10:00',
+      holidayEnd: '10:15',
+      sameHolidayTime: false,
+      category: 'task',
+      reminderEnabled: true,
+      completedDates: {},
+      lastCompletedDate: null
+    },
+    {
+      id: 'dh-4',
+      text: 'Review lecture notes before sleep',
+      mode: 'universal',
+      workingStart: '22:15',
+      workingEnd: '22:35',
+      holidayStart: '22:45',
+      holidayEnd: '23:05',
+      sameHolidayTime: false,
+      category: 'study',
+      reminderEnabled: true,
+      completedDates: {},
+      lastCompletedDate: null
+    },
+    {
+      id: 'dh-5',
+      text: '25m Writing & Meditation (before sleep)',
+      mode: 'universal',
+      workingStart: '23:00',
+      workingEnd: '23:25',
+      holidayStart: '23:30',
+      holidayEnd: '23:55',
+      sameHolidayTime: false,
+      category: 'study',
+      reminderEnabled: true,
+      completedDates: {},
+      lastCompletedDate: null
+    }
   ],
 
   // Rule Challenges with Mini & Big Calendar Consistency Trackers
@@ -948,25 +1092,98 @@ function showCoinToast(text, isGain) {
   }, 1800);
 }
 
-// Greeting Helper (Morning, Afternoon, Evening, Night)
+// Greeting Helper (Morning, Afternoon, Evening, Night) + Dynamic Workload Vibe Check
 function updateGreeting() {
   const phraseEl = document.getElementById('greeting-time-phrase');
   const nameEl = document.getElementById('greeting-student-name');
   if (nameEl) nameEl.textContent = AppState.user?.name || 'Scholar';
-  if (!phraseEl) return;
-
-  const currentHour = new Date().getHours();
-  let phrase = 'Good Morning';
-  if (currentHour >= 5 && currentHour < 12) {
-    phrase = 'Good Morning';
-  } else if (currentHour >= 12 && currentHour < 17) {
-    phrase = 'Good Afternoon';
-  } else if (currentHour >= 17 && currentHour < 22) {
-    phrase = 'Good Evening';
-  } else {
-    phrase = 'Good Night';
+  if (phraseEl) {
+    const currentHour = new Date().getHours();
+    let phrase = 'Good Morning';
+    if (currentHour >= 5 && currentHour < 12) {
+      phrase = 'Good Morning';
+    } else if (currentHour >= 12 && currentHour < 17) {
+      phrase = 'Good Afternoon';
+    } else if (currentHour >= 17 && currentHour < 22) {
+      phrase = 'Good Evening';
+    } else {
+      phrase = 'Good Night';
+    }
+    phraseEl.textContent = phrase;
   }
-  phraseEl.textContent = phrase;
+  updateMyDayWorkloadBadge();
+}
+
+function updateMyDayWorkloadBadge() {
+  const rhythmPill = document.getElementById('myday-rhythm-pill-text');
+  const rhythmIcon = document.getElementById('myday-rhythm-icon');
+  const vibeTitle = document.getElementById('myday-vibe-title');
+  const vibeSub = document.getElementById('myday-vibe-sub');
+  const vibeIcon = document.getElementById('myday-vibe-icon');
+  const vibeWrap = document.getElementById('myday-vibe-icon-wrap');
+
+  const todayStr = (typeof getTodayDateString === 'function') ? getTodayDateString() : new Date().toISOString().split('T')[0];
+  const now = new Date();
+  const dateLabel = now.toLocaleDateString(undefined, { weekday: 'short', month: 'short', day: 'numeric' });
+  const isHol = (typeof isHolidayTimetableForDate === 'function') ? isHolidayTimetableForDate(todayStr) : (now.getDay() === 0 || now.getDay() === 6);
+  const modeLabel = isHol ? 'Holiday / Weekend Timetable' : 'Working Day Timetable';
+
+  if (rhythmPill) rhythmPill.textContent = `${dateLabel} • ${modeLabel}`;
+  if (rhythmIcon) rhythmIcon.textContent = isHol ? 'wb_sunny' : 'work_outline';
+
+  const nowMs = Date.now();
+  const soonCutoff = nowMs + (48 * 3600 * 1000);
+  const pendingHws = (AppState.assignments || []).filter(a => a.status !== 'completed');
+  const urgentHws = pendingHws.filter(a => !a.dueTimestamp || a.dueTimestamp <= soonCutoff);
+  const pendingEvents = (AppState.schedule || []).filter(s => !s.completed && (!s.date || s.date === todayStr));
+  const todayHabits = (typeof getTimedHabitsForDate === 'function') ? getTimedHabitsForDate(todayStr) : [];
+  const pendingHabits = todayHabits.filter(h => !h.completed);
+
+  // Also count active scheduled classes today when Working Day
+  let classCount = 0;
+  if (!isHol && AppState.timetable && AppState.timetable.cells) {
+    const dayNames = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
+    const todayName = dayNames[now.getDay()];
+    const dIdx = (AppState.timetable.days || []).findIndex(d => d.toLowerCase() === todayName.toLowerCase());
+    if (dIdx !== -1) {
+      for (let p = 0; p < (AppState.timetable.periodsCount || 0); p++) {
+        const cell = AppState.timetable.cells[`${dIdx}-${p}`];
+        if (cell && (cell.title || cell.code)) classCount++;
+      }
+    }
+  }
+
+  const score = (urgentHws.length * 2) + (pendingHws.length - urgentHws.length) + pendingEvents.length + classCount + Math.ceil(pendingHabits.length / 2);
+  const totalOpen = pendingHws.length + pendingEvents.length + pendingHabits.length + classCount;
+
+  let label = 'Light Day';
+  let icon = 'energy_savings_leaf';
+  let wrapClass = 'w-12 h-12 rounded-full bg-emerald-100 text-emerald-700 flex items-center justify-center';
+  if (score >= 12) {
+    label = 'Crunch Day';
+    icon = 'local_fire_department';
+    wrapClass = 'w-12 h-12 rounded-full bg-red-100 text-red-700 flex items-center justify-center';
+  } else if (score >= 7) {
+    label = 'Busy Focus';
+    icon = 'bolt';
+    wrapClass = 'w-12 h-12 rounded-full bg-amber-100 text-amber-700 flex items-center justify-center';
+  } else if (score >= 3) {
+    label = 'Steady Day';
+    icon = 'trending_up';
+    wrapClass = 'w-12 h-12 rounded-full bg-primary-container text-on-primary-container flex items-center justify-center';
+  }
+
+  if (vibeTitle) vibeTitle.textContent = label;
+  if (vibeIcon) vibeIcon.textContent = icon;
+  if (vibeWrap) vibeWrap.className = wrapClass;
+  if (vibeSub) {
+    const parts = [];
+    if (pendingHws.length > 0) parts.push(`${pendingHws.length} HW`);
+    if (classCount > 0) parts.push(`${classCount} classes`);
+    if (pendingHabits.length > 0) parts.push(`${pendingHabits.length} habits`);
+    if (pendingEvents.length > 0) parts.push(`${pendingEvents.length} events`);
+    vibeSub.textContent = parts.length > 0 ? parts.join(' • ') : (totalOpen === 0 ? 'All caught up!' : `${totalOpen} items left`);
+  }
 }
 
 // Companion Mascot Helpers (Jinx & Max)
@@ -987,8 +1204,7 @@ function updateCompanionUI() {
   if (myDayImg) myDayImg.src = pet.img;
   if (myDayLabel) myDayLabel.textContent = pet.name;
   if (myDaySpeech) {
-    const quotes = pet.dialogues.welcome;
-    myDaySpeech.textContent = `"${quotes[Math.floor(Math.random() * quotes.length)]}"`;
+    myDaySpeech.textContent = `"${getMotivationalLine('companion')}"`;
   }
 
   // Focus room hero
@@ -1001,7 +1217,7 @@ function updateCompanionUI() {
   if (focusLabel) focusLabel.textContent = pet.name;
   if (focusTitle) focusTitle.textContent = `${pet.name}'s Encouragement`;
   if (mascotSpeech && !AppState.timer.isRunning) {
-    mascotSpeech.textContent = `"${pet.dialogues.welcome[0]}"`;
+    mascotSpeech.textContent = `"${getMotivationalLine('companion')}"`;
   }
 }
 
@@ -1133,7 +1349,7 @@ function deleteBagItem(id) {
 }
 
 // ============================================================================
-// BUILD YOURSELF: DAILY ROUTINE HABITS & RULE CHALLENGE TRACKERS
+// BUILD YOURSELF: TIMED DAILY HABITS (3 MODES), WAKE/SLEEP & SUNDAY ANALYTICS
 // ============================================================================
 
 function getTodayDateString() {
@@ -1144,7 +1360,506 @@ function getTodayDateString() {
   return `${year}-${month}-${day}`;
 }
 
-// Daily Habits Handlers
+function getDateOffsetStr(daysOffset = 0, baseDateStr = null) {
+  const base = baseDateStr ? new Date(baseDateStr + 'T00:00:00') : new Date();
+  const d = new Date(base.getFullYear(), base.getMonth(), base.getDate() + daysOffset);
+  const y = d.getFullYear();
+  const m = String(d.getMonth() + 1).padStart(2, '0');
+  const day = String(d.getDate()).padStart(2, '0');
+  return `${y}-${m}-${day}`;
+}
+
+function getSelectedBuildDate() {
+  if (!AppState.selectedBuildDate) {
+    AppState.selectedBuildDate = getTodayDateString();
+  }
+  return AppState.selectedBuildDate;
+}
+
+function getCurrentTimeHHMM() {
+  const d = new Date();
+  return `${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`;
+}
+
+function timeStrToMins(hhmm) {
+  if (!hhmm || typeof hhmm !== 'string' || !hhmm.includes(':')) return null;
+  const [h, m] = hhmm.split(':').map(n => parseInt(n, 10));
+  if (Number.isNaN(h) || Number.isNaN(m)) return null;
+  return h * 60 + m;
+}
+
+function formatDurationMinutes(mins) {
+  if (!mins || mins <= 0) return '0m';
+  const h = Math.floor(mins / 60);
+  const m = mins % 60;
+  if (h > 0 && m > 0) return `${h}h ${m}m`;
+  if (h > 0) return `${h}h 0m`;
+  return `${m}m`;
+}
+
+function getBuildDayTypeForDate(dateStr) {
+  const target = dateStr || getTodayDateString();
+  const log = AppState.dayLogs?.[target];
+  if (log && (log.dayType === 'working' || log.dayType === 'weekend' || log.dayType === 'holiday')) {
+    return log.dayType;
+  }
+  const ov = AppState.buildDayModeOverrides?.[target];
+  if (ov === 'working' || ov === 'weekend' || ov === 'holiday') {
+    return ov;
+  }
+  const parts = String(target).split('-').map(n => parseInt(n, 10));
+  if (parts.length === 3 && !parts.some(Number.isNaN)) {
+    const dow = new Date(parts[0], parts[1] - 1, parts[2]).getDay();
+    if (dow === 0 || dow === 6) return 'weekend';
+  }
+  return 'working';
+}
+
+function isHolidayTimetableForDate(dateStr) {
+  const dt = getBuildDayTypeForDate(dateStr);
+  return dt === 'weekend' || dt === 'holiday';
+}
+
+function normalizeHabitRecord(habit) {
+  if (!habit || typeof habit !== 'object') return null;
+  const copy = Object.assign({}, habit);
+  if (!copy.mode) copy.mode = 'universal';
+  if (!copy.completedDates || typeof copy.completedDates !== 'object') copy.completedDates = {};
+  if (copy.lastCompletedDate && !copy.completedDates[copy.lastCompletedDate]) {
+    copy.completedDates[copy.lastCompletedDate] = true;
+  }
+  if (!Array.isArray(copy.excludedDates)) copy.excludedDates = [];
+  if (!Array.isArray(copy.repeatDays)) copy.repeatDays = [0];
+  if (!copy.repeatOccurrence) copy.repeatOccurrence = 'every';
+  if (copy.reminderEnabled === undefined) copy.reminderEnabled = true;
+  if (!copy.category) copy.category = 'personal';
+  return copy;
+}
+
+function doesHabitMatchDate(habit, dateStr) {
+  if (!habit || !dateStr) return false;
+  if (Array.isArray(habit.excludedDates) && habit.excludedDates.includes(dateStr)) return false;
+
+  const mode = habit.mode || 'universal';
+  if (mode === 'universal') {
+    return true;
+  }
+  if (mode === 'specific_date') {
+    return habit.specificDate === dateStr;
+  }
+  if (mode === 'repeat_day') {
+    const parts = String(dateStr).split('-').map(n => parseInt(n, 10));
+    if (parts.length < 3 || parts.some(Number.isNaN)) return false;
+    const [y, m, d] = parts;
+    const dt = new Date(y, m - 1, d);
+    const dow = dt.getDay(); // 0=Sun..6=Sat
+    const days = Array.isArray(habit.repeatDays) && habit.repeatDays.length > 0 ? habit.repeatDays.map(Number) : [0];
+    if (!days.includes(dow)) return false;
+
+    const occ = habit.repeatOccurrence || 'every';
+    if (occ === 'every') return true;
+    const nth = Math.floor((d - 1) / 7) + 1; // 1..5
+    if (occ === '1st') return nth === 1;
+    if (occ === '2nd') return nth === 2;
+    if (occ === '3rd') return nth === 3;
+    if (occ === '4th') return nth === 4;
+    if (occ === 'last') {
+      const daysInMonth = new Date(y, m, 0).getDate();
+      return d + 7 > daysInMonth;
+    }
+    return false;
+  }
+  return true;
+}
+
+function getHabitTimesForDate(habit, dateStr) {
+  const mode = habit.mode || 'universal';
+  if (mode === 'universal') {
+    const isHol = isHolidayTimetableForDate(dateStr);
+    if (isHol && !habit.sameHolidayTime) {
+      const startTime = habit.holidayStart || habit.workingStart || habit.startTime || '';
+      const endTime = habit.holidayEnd || habit.workingEnd || habit.endTime || '';
+      return { startTime, endTime };
+    }
+    const startTime = habit.workingStart || habit.startTime || '';
+    const endTime = habit.workingEnd || habit.endTime || '';
+    return { startTime, endTime };
+  }
+  return {
+    startTime: habit.startTime || '',
+    endTime: habit.endTime || ''
+  };
+}
+
+function getTimedHabitsForDate(dateStr) {
+  const target = dateStr || getTodayDateString();
+  if (!Array.isArray(AppState.dailyHabits)) return [];
+
+  return AppState.dailyHabits
+    .map(normalizeHabitRecord)
+    .filter(h => h && doesHabitMatchDate(h, target))
+    .map(h => {
+      const times = getHabitTimesForDate(h, target);
+      const completed = Boolean((h.completedDates && h.completedDates[target]) || h.lastCompletedDate === target);
+      return Object.assign({}, h, {
+        activeStartTime: times.startTime || '',
+        activeEndTime: times.endTime || '',
+        startTime: times.startTime || '',
+        endTime: times.endTime || '',
+        completed
+      });
+    })
+    .sort((a, b) => {
+      const aM = timeStrToMins(a.activeStartTime);
+      const bM = timeStrToMins(b.activeStartTime);
+      if (aM === null && bM === null) return 0;
+      if (aM === null) return 1;
+      if (bM === null) return -1;
+      return aM - bM;
+    });
+}
+
+function formatRepeatHabitBadge(habit) {
+  const mode = habit.mode || 'universal';
+  if (mode === 'universal') {
+    const hasSplit = !habit.sameHolidayTime && habit.workingStart && habit.holidayStart && (habit.workingStart !== habit.holidayStart || habit.workingEnd !== habit.holidayEnd);
+    return hasSplit ? '🔁 Universal (Split Times)' : '🔁 Universal (Daily)';
+  }
+  if (mode === 'specific_date') {
+    if (!habit.specificDate) return '📌 Specific Date';
+    const d = new Date(habit.specificDate + 'T00:00:00');
+    const lbl = isNaN(d.getTime()) ? habit.specificDate : d.toLocaleDateString(undefined, { month: 'short', day: 'numeric', year: 'numeric' });
+    return `📌 ${lbl}`;
+  }
+  if (mode === 'repeat_day') {
+    const dowNames = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+    const days = (Array.isArray(habit.repeatDays) ? habit.repeatDays : [0]).map(n => dowNames[Number(n)] || 'Sun');
+    const occMap = { every: 'Every', '1st': '1st', '2nd': '2nd', '3rd': '3rd', '4th': '4th', last: 'Last' };
+    const occ = occMap[habit.repeatOccurrence || 'every'] || 'Every';
+    return `📆 ${occ} ${days.join('/')}`;
+  }
+  return '🔁 Habit';
+}
+
+function formatBuildDateHeading(dateStr) {
+  const today = getTodayDateString();
+  const tomorrow = getDateOffsetStr(1, today);
+  const parts = String(dateStr).split('-').map(n => parseInt(n, 10));
+  const d = parts.length === 3 ? new Date(parts[0], parts[1] - 1, parts[2]) : new Date(dateStr);
+  const readable = isNaN(d.getTime())
+    ? dateStr
+    : d.toLocaleDateString(undefined, { weekday: 'long', month: 'short', day: 'numeric', year: 'numeric' });
+  if (dateStr === today) return `Today • ${readable}`;
+  if (dateStr === tomorrow) return `Tomorrow • ${readable}`;
+  return readable;
+}
+
+function setBuildPresetDate(preset) {
+  if (preset === 'today') AppState.selectedBuildDate = getDateOffsetStr(0);
+  else if (preset === 'tomorrow') AppState.selectedBuildDate = getDateOffsetStr(1);
+  else if (preset === 'dayafter') AppState.selectedBuildDate = getDateOffsetStr(2);
+  renderBuildSection();
+  SoundSystem.playPop();
+}
+
+function setBuildSelectedDate(dateStr) {
+  if (!dateStr) return;
+  AppState.selectedBuildDate = dateStr;
+  renderBuildSection();
+  SoundSystem.playPop();
+}
+
+function shiftBuildDate(deltaDays) {
+  const cur = getSelectedBuildDate();
+  AppState.selectedBuildDate = getDateOffsetStr(deltaDays, cur);
+  renderBuildSection();
+  SoundSystem.playPop();
+}
+
+function toggleSelectedBuildDayMode() {
+  const selDate = getSelectedBuildDate();
+  const curHol = isHolidayTimetableForDate(selDate);
+  const nextType = curHol ? 'working' : 'holiday';
+
+  if (!AppState.buildDayModeOverrides) AppState.buildDayModeOverrides = {};
+  AppState.buildDayModeOverrides[selDate] = nextType;
+
+  if (AppState.dayLogs?.[selDate]) {
+    AppState.dayLogs[selDate].dayType = nextType;
+  }
+
+  persistState();
+  renderBuildSection();
+  updateMyDayWorkloadBadge();
+  SoundSystem.playPop(520);
+  showToast(
+    nextType === 'holiday'
+      ? '☀️ Switched to Holiday Timetable (class alerts paused for today)'
+      : '💼 Switched to Working Day Timetable',
+    nextType === 'holiday' ? 'wb_sunny' : 'work'
+  );
+}
+
+function renderBuildDayStatusHeader() {
+  const selDate = getSelectedBuildDate();
+  const todayStr = getTodayDateString();
+  const tomorrowStr = getDateOffsetStr(1, todayStr);
+  const dayAfterStr = getDateOffsetStr(2, todayStr);
+
+  const dateLabelEl = document.getElementById('build-today-date-label');
+  const modeBadgeEl = document.getElementById('build-day-mode-badge');
+  const modeIconEl = document.getElementById('build-day-mode-icon');
+  const modeTextEl = document.getElementById('build-day-mode-text');
+  const holidayPausePill = document.getElementById('build-holiday-class-pause-pill');
+  const summaryEl = document.getElementById('build-wake-sleep-summary');
+  const actionsEl = document.getElementById('build-wake-sleep-actions');
+  const picker = document.getElementById('build-date-picker');
+  const miniQuoteEl = document.getElementById('build-quote-mini');
+  const secTitleEl = document.getElementById('habits-section-title');
+  const secSubEl = document.getElementById('habits-section-subtitle');
+
+  if (dateLabelEl) dateLabelEl.textContent = formatBuildDateHeading(selDate);
+  if (picker) picker.value = selDate;
+
+  const chipToday = document.getElementById('build-chip-today');
+  const chipTom = document.getElementById('build-chip-tomorrow');
+  const chipDayAfter = document.getElementById('build-chip-dayafter');
+  if (chipToday) chipToday.classList.toggle('active', selDate === todayStr);
+  if (chipTom) chipTom.classList.toggle('active', selDate === tomorrowStr);
+  if (chipDayAfter) chipDayAfter.classList.toggle('active', selDate === dayAfterStr);
+
+  const dayType = getBuildDayTypeForDate(selDate);
+  const isHol = dayType === 'weekend' || dayType === 'holiday';
+
+  if (modeBadgeEl) {
+    modeBadgeEl.className = isHol
+      ? 'inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-amber-400/20 text-amber-200 font-label-md font-bold border border-amber-300/30 hover:bg-amber-400/30 transition-colors cursor-pointer'
+      : 'inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-400/20 text-emerald-200 font-label-md font-bold border border-emerald-300/30 hover:bg-emerald-400/30 transition-colors cursor-pointer';
+  }
+  if (modeIconEl) modeIconEl.textContent = isHol ? 'wb_sunny' : 'work';
+  if (modeTextEl) {
+    if (dayType === 'holiday') modeTextEl.textContent = 'Holiday Timetable';
+    else if (dayType === 'weekend') modeTextEl.textContent = 'Weekend / Holiday Timetable';
+    else modeTextEl.textContent = 'Working Day Timetable';
+  }
+
+  // Show Smart Holiday Class-Alert Pause pill if a weekday (Mon-Fri) is marked Holiday
+  const selParts = selDate.split('-').map(Number);
+  const selDow = selParts.length === 3 ? new Date(selParts[0], selParts[1] - 1, selParts[2]).getDay() : 1;
+  const isWeekday = selDow >= 1 && selDow <= 5;
+  if (holidayPausePill) {
+    holidayPausePill.classList.toggle('hidden', !(isHol && isWeekday));
+  }
+
+  if (secTitleEl) {
+    secTitleEl.textContent = selDate === todayStr ? "TODAY'S TIMED ROUTINE HABITS" : `ROUTINE FOR ${selDate}`;
+  }
+  if (secSubEl) {
+    secSubEl.textContent = `${isHol ? '☀️ Holiday / Weekend times active' : '💼 Working Day times active'} • +1 Coin per check`;
+  }
+
+  if (miniQuoteEl) {
+    miniQuoteEl.textContent = `"${getMotivationalLine('any')}"`;
+  }
+
+  // Wake Up / Going to Sleep controls (always reflects Today's check-in)
+  const todayLog = AppState.dayLogs?.[todayStr] || null;
+  const todayDow = new Date().getDay();
+  const isSundayToday = todayDow === 0;
+
+  if (summaryEl) {
+    if (todayLog && todayLog.wokeUpTime && todayLog.goingToSleepTime) {
+      summaryEl.innerHTML = `☀️ Woke up at <strong>${escapeHtml(todayLog.wokeUpTime)}</strong> (${escapeHtml(todayLog.dayType === 'working' ? 'Working Day' : todayLog.dayType === 'holiday' ? 'Holiday' : 'Weekend')}) • 🌙 Bedtime logged at <strong>${escapeHtml(todayLog.goingToSleepTime)}</strong>.${todayLog.sleepDurationMinutes ? ` Last night's sleep: <strong>${formatDurationMinutes(todayLog.sleepDurationMinutes)}</strong>.` : ''}`;
+    } else if (todayLog && todayLog.wokeUpTime) {
+      const sleepTxt = todayLog.sleepDurationMinutes ? ` • Last night's sleep: <strong>${formatDurationMinutes(todayLog.sleepDurationMinutes)}</strong>` : '';
+      summaryEl.innerHTML = `☀️ Woke up at <strong>${escapeHtml(todayLog.wokeUpTime)}</strong> (${escapeHtml(todayLog.dayType === 'working' ? 'Working Day' : todayLog.dayType === 'holiday' ? 'Holiday' : 'Weekend')})${sleepTxt}. Press <strong>Going to Sleep</strong> tonight${isSundayToday ? ' to unlock your Sunday Weekly Analytics!' : ' to log bedtime.'}`;
+    } else {
+      summaryEl.textContent = "Press Woke Up when you start your morning to log wake time, choose Working Day / Weekend / Holiday, and activate today's habit timings.";
+    }
+  }
+
+  if (actionsEl) {
+    if (!todayLog || !todayLog.wokeUpTime) {
+      actionsEl.innerHTML = `
+        <button type="button" onclick="openWokeUpModal()" class="px-4 py-2 rounded-full bg-emerald-400 hover:bg-emerald-300 text-slate-950 font-extrabold text-xs sm:text-sm flex items-center gap-1.5 shadow-lg cursor-pointer transition-all">
+          <span>☀️</span>
+          <span>Woke Up</span>
+        </button>
+        <button type="button" onclick="openGoingSleepEntry()" class="px-3.5 py-2 rounded-full bg-indigo-500/40 hover:bg-indigo-500/60 text-white border border-indigo-300/40 font-bold text-xs flex items-center gap-1.5 cursor-pointer transition-all">
+          <span>🌙</span>
+          <span>${isSundayToday ? 'Going to Sleep (Weekly Review)' : 'Going to Sleep'}</span>
+        </button>
+      `;
+    } else if (!todayLog.goingToSleepTime) {
+      actionsEl.innerHTML = `
+        <button type="button" onclick="openWokeUpModal()" class="px-3 py-1.5 rounded-full bg-white/15 hover:bg-white/25 text-white border border-white/20 text-xs font-bold flex items-center gap-1 cursor-pointer" title="Edit today's wake-up time or day type">
+          <span>☀️ Woke ${escapeHtml(todayLog.wokeUpTime)}</span>
+          <span class="material-symbols-outlined text-[14px]">edit</span>
+        </button>
+        <button type="button" onclick="openGoingSleepEntry()" class="px-4 py-2 rounded-full bg-indigo-400 hover:bg-indigo-300 text-slate-950 font-extrabold text-xs sm:text-sm flex items-center gap-1.5 shadow-lg cursor-pointer transition-all">
+          <span>🌙</span>
+          <span>${isSundayToday ? 'Going to Sleep & Weekly Analytics' : 'Going to Sleep'}</span>
+        </button>
+      `;
+    } else {
+      actionsEl.innerHTML = `
+        <button type="button" onclick="openWokeUpModal()" class="px-3 py-1.5 rounded-full bg-white/15 hover:bg-white/25 text-white border border-white/20 text-xs font-bold flex items-center gap-1 cursor-pointer">
+          <span>☀️ Woke ${escapeHtml(todayLog.wokeUpTime)}</span>
+        </button>
+        <button type="button" onclick="openGoingSleepEntry()" class="px-3.5 py-1.5 rounded-full bg-indigo-500/50 hover:bg-indigo-500/70 text-white border border-indigo-300/40 text-xs font-bold flex items-center gap-1.5 cursor-pointer">
+          <span>🌙 Sleep ${escapeHtml(todayLog.goingToSleepTime)}</span>
+          <span class="material-symbols-outlined text-[14px]">${isSundayToday ? 'insights' : 'edit'}</span>
+        </button>
+      `;
+    }
+  }
+}
+
+function renderBuildLiveStatusStrip() {
+  const stripEl = document.getElementById('build-live-status-strip');
+  if (!stripEl) return;
+
+  const selDate = getSelectedBuildDate();
+  const todayStr = getTodayDateString();
+  if (selDate !== todayStr) {
+    stripEl.classList.add('hidden');
+    return;
+  }
+
+  const habits = getTimedHabitsForDate(todayStr).filter(h => h.activeStartTime);
+  if (habits.length === 0) {
+    stripEl.classList.add('hidden');
+    return;
+  }
+
+  const now = new Date();
+  const nowMins = now.getHours() * 60 + now.getMinutes();
+
+  let currentHabit = null;
+  let nextHabit = null;
+  let nextDiff = Infinity;
+
+  habits.forEach(h => {
+    const startM = timeStrToMins(h.activeStartTime);
+    if (startM === null) return;
+    const endM = timeStrToMins(h.activeEndTime) ?? (startM + 15);
+    if (!h.completed && nowMins >= startM && nowMins < endM && !currentHabit) {
+      currentHabit = { habit: h, startM, endM, minsLeft: endM - nowMins };
+    } else if (!h.completed && startM > nowMins && (startM - nowMins) < nextDiff) {
+      nextDiff = startM - nowMins;
+      nextHabit = { habit: h, startM, endM, minsUntil: nextDiff };
+    }
+  });
+
+  if (!currentHabit && !nextHabit) {
+    const allDone = habits.every(h => h.completed);
+    if (allDone) {
+      stripEl.className = 'mb-6 p-4 rounded-2xl bg-emerald-50 border border-emerald-200 flex items-center justify-between gap-3';
+      stripEl.innerHTML = `
+        <div class="flex items-center gap-3">
+          <span class="text-2xl">🎉</span>
+          <div>
+            <div class="text-xs font-extrabold uppercase tracking-wider text-emerald-800">All Timed Habits Completed!</div>
+            <div class="text-xs text-emerald-700 font-semibold">Great discipline today. Press Going to Sleep tonight when you wrap up!</div>
+          </div>
+        </div>
+      `;
+      stripEl.classList.remove('hidden');
+    } else {
+      stripEl.classList.add('hidden');
+    }
+    return;
+  }
+
+  stripEl.className = 'mb-6 grid grid-cols-1 md:grid-cols-2 gap-3';
+  let html = '';
+
+  if (currentHabit) {
+    const h = currentHabit.habit;
+    html += `
+      <div class="p-4 rounded-2xl bg-emerald-50 border-2 border-emerald-400 flex items-center justify-between gap-3 shadow-xs">
+        <div class="min-w-0">
+          <div class="inline-flex items-center gap-1.5 text-[11px] font-extrabold uppercase tracking-wider text-emerald-700 mb-0.5">
+            <span class="w-2 h-2 rounded-full bg-emerald-500 animate-ping inline-block"></span>
+            <span>Happening Now • ${currentHabit.minsLeft}m left</span>
+          </div>
+          <div class="font-headline-sm font-extrabold text-slate-900 truncate">${escapeHtml(h.text)}</div>
+          <div class="text-xs text-emerald-800 font-semibold">🕒 ${escapeHtml(h.activeStartTime)}${h.activeEndTime ? ' – ' + escapeHtml(h.activeEndTime) : ''}</div>
+        </div>
+        <div class="flex items-center gap-1.5 shrink-0">
+          ${isStudyOrFocusHabit(h) ? `<button type="button" onclick="launchFocusFromHabit('${h.id}')" class="btn-pill btn-primary text-xs font-bold py-1.5 px-3">▶ Focus</button>` : ''}
+          <button type="button" onclick="toggleDailyHabit('${h.id}')" class="btn-pill btn-soft text-xs font-bold py-1.5 px-3">✓ Done</button>
+        </div>
+      </div>
+    `;
+  }
+
+  if (nextHabit) {
+    const h = nextHabit.habit;
+    html += `
+      <div class="p-4 rounded-2xl bg-amber-50 border border-amber-300 flex items-center justify-between gap-3 shadow-xs ${!currentHabit ? 'md:col-span-2' : ''}">
+        <div class="min-w-0">
+          <div class="inline-flex items-center gap-1 text-[11px] font-extrabold uppercase tracking-wider text-amber-700 mb-0.5">
+            <span class="material-symbols-outlined text-[14px]">schedule</span>
+            <span>Up Next in ${formatDurationMinutes(nextHabit.minsUntil)}</span>
+          </div>
+          <div class="font-headline-sm font-extrabold text-slate-900 truncate">${escapeHtml(h.text)}</div>
+          <div class="text-xs text-amber-900 font-semibold">🕒 ${escapeHtml(h.activeStartTime)}${h.activeEndTime ? ' – ' + escapeHtml(h.activeEndTime) : ''}</div>
+        </div>
+        ${isStudyOrFocusHabit(h) ? `<button type="button" onclick="launchFocusFromHabit('${h.id}')" class="btn-pill btn-outline text-xs font-bold py-1.5 px-3 shrink-0">▶ Focus</button>` : ''}
+      </div>
+    `;
+  }
+
+  stripEl.innerHTML = html;
+  stripEl.classList.remove('hidden');
+}
+
+function isStudyOrFocusHabit(habit) {
+  if (!habit) return false;
+  if (habit.category === 'study') return true;
+  return /\b(study|meditation|writing|write|read|reading|revise|revision|notes|homework|coding|practice|focus)\b/i.test(habit.text || '');
+}
+
+function getHabitFocusDurationMinutes(habit) {
+  const s = timeStrToMins(habit.activeStartTime || habit.startTime);
+  const e = timeStrToMins(habit.activeEndTime || habit.endTime);
+  if (s !== null && e !== null && e > s) {
+    return Math.max(5, Math.min(180, e - s));
+  }
+  const match = (habit.text || '').match(/(\d+)\s*(?:m|min|mins|minute|minutes)\b/i);
+  if (match) {
+    return Math.max(5, Math.min(180, parseInt(match[1], 10)));
+  }
+  return 25;
+}
+
+function launchFocusFromHabit(habitId) {
+  const selDate = getSelectedBuildDate();
+  const list = getTimedHabitsForDate(selDate);
+  const habit = list.find(h => h.id === habitId) || (AppState.dailyHabits || []).find(h => h.id === habitId);
+  if (!habit) return;
+
+  const mins = getHabitFocusDurationMinutes(habit);
+  AppState.timer.activeAssignmentId = null;
+  setTimerDuration(mins);
+  const badge = document.getElementById('timer-sprint-badge');
+  if (badge) badge.textContent = `Habit Focus: ${habit.text}`;
+  const mydayTaskName = document.getElementById('myday-focus-task-name');
+  if (mydayTaskName) mydayTaskName.textContent = habit.text;
+
+  switchView('timer');
+  showToast(`⏱️ Loaded ${mins}m Focus Sprint for "${habit.text}"!`, 'timer');
+}
+
+function renderBuildSection() {
+  renderBuildDayStatusHeader();
+  renderDailyHabits();
+  renderBuildLiveStatusStrip();
+  updateDailyTimetableReminderUI();
+}
+
+// Daily Habits Handlers (Timed & 3-Mode)
 function renderDailyHabits() {
   const container = document.getElementById('daily-habits-container');
   const badge = document.getElementById('habits-count-badge');
@@ -1152,73 +1867,125 @@ function renderDailyHabits() {
   if (!container) return;
 
   if (!AppState.dailyHabits || !Array.isArray(AppState.dailyHabits)) {
-    AppState.dailyHabits = [
-      { id: 'dh-1', text: 'Brush teeth & morning routine', lastCompletedDate: null },
-      { id: 'dh-2', text: 'Make study desk tidy & clean', lastCompletedDate: null },
-      { id: 'dh-4', text: 'Review lecture notes before sleep', lastCompletedDate: null }
-    ];
+    AppState.dailyHabits = [];
   }
 
+  const selDate = getSelectedBuildDate();
   const todayStr = getTodayDateString();
-  const total = AppState.dailyHabits.length;
-  const completedToday = AppState.dailyHabits.filter(h => h.lastCompletedDate === todayStr).length;
+  const habitsForDate = getTimedHabitsForDate(selDate);
+  const total = habitsForDate.length;
+  const completedCount = habitsForDate.filter(h => h.completed).length;
 
-  if (badge) badge.textContent = `${completedToday} / ${total} Done`;
+  if (badge) badge.textContent = `${completedCount} / ${total} Done`;
   if (progressBar) {
-    const pct = total > 0 ? Math.round((completedToday / total) * 100) : 0;
+    const pct = total > 0 ? Math.round((completedCount / total) * 100) : 0;
     progressBar.style.width = `${pct}%`;
   }
 
-  if (AppState.dailyHabits.length === 0) {
+  if (habitsForDate.length === 0) {
     container.innerHTML = `
       <div class="p-6 text-center text-secondary border border-dashed border-hairline-border rounded-xl">
-        <span class="material-symbols-outlined text-3xl mb-1 text-slate-400">check_box_outline_blank</span>
-        <p class="text-sm font-semibold">No daily habits added yet.</p>
-        <p class="text-xs text-slate-400 mt-1">Add routine habits like "Brush teeth" or "Morning stretch" above!</p>
+        <span class="material-symbols-outlined text-3xl mb-1 text-slate-400">schedule</span>
+        <p class="text-sm font-semibold">No timed habits scheduled for ${escapeHtml(selDate)}.</p>
+        <p class="text-xs text-slate-400 mt-1">Click "+ New Habit" to add a Universal habit, Specific Date reminder, or Every ___ Day rule!</p>
       </div>
     `;
+    renderBuildLiveStatusStrip();
     return;
   }
 
-  container.innerHTML = AppState.dailyHabits.map(habit => {
-    const isDone = habit.lastCompletedDate === todayStr;
+  const now = new Date();
+  const nowMins = now.getHours() * 60 + now.getMinutes();
+  const isViewingToday = selDate === todayStr;
+
+  // Find next upcoming habit ID if viewing today
+  let nextHabitId = null;
+  let minNextDiff = Infinity;
+  if (isViewingToday) {
+    habitsForDate.forEach(h => {
+      if (h.completed || !h.activeStartTime) return;
+      const sm = timeStrToMins(h.activeStartTime);
+      if (sm !== null && sm > nowMins && (sm - nowMins) < minNextDiff) {
+        minNextDiff = sm - nowMins;
+        nextHabitId = h.id;
+      }
+    });
+  }
+
+  container.innerHTML = habitsForDate.map(habit => {
+    const isDone = !!habit.completed;
+    const startM = timeStrToMins(habit.activeStartTime);
+    const endM = timeStrToMins(habit.activeEndTime) ?? (startM !== null ? startM + 15 : null);
+    const isNow = isViewingToday && !isDone && startM !== null && nowMins >= startM && nowMins < endM;
+    const isNext = isViewingToday && !isDone && !isNow && habit.id === nextHabitId;
+
+    const timeLabel = habit.activeStartTime
+      ? (habit.activeEndTime ? `${habit.activeStartTime} – ${habit.activeEndTime}` : habit.activeStartTime)
+      : 'Anytime';
+    const modeBadge = formatRepeatHabitBadge(habit);
+    const showFocusBtn = isStudyOrFocusHabit(habit);
+
     return `
-      <div class="habit-item-row ${isDone ? 'is-done' : ''}" id="habit-row-${habit.id}">
-        <input 
-          type="checkbox" 
-          class="habit-checkbox" 
-          ${isDone ? 'checked' : ''} 
+      <div class="habit-item-row ${isDone ? 'is-done' : ''} ${isNow ? 'is-now' : isNext ? 'is-next' : ''}" id="habit-row-${habit.id}">
+        <input
+          type="checkbox"
+          class="habit-checkbox shrink-0"
+          ${isDone ? 'checked' : ''}
           onchange="toggleDailyHabit('${habit.id}')"
-          title="${isDone ? 'Completed today! Uncheck to reverse (-1 Coin)' : 'Click to complete for +1 Coin'}"
+          title="${isDone ? 'Completed! Uncheck to reverse (-1 Coin)' : 'Click to complete for +1 Coin'}"
         />
-        <span class="habit-text">${escapeHtml(habit.text)}</span>
-        <button 
-          type="button" 
-          class="habit-delete-btn" 
-          onclick="deleteDailyHabit('${habit.id}')" 
-          title="Delete habit"
-        >
-          <span class="material-symbols-outlined text-[18px]">delete</span>
-        </button>
+        <div class="flex-1 min-w-0">
+          <div class="flex flex-wrap items-center gap-1.5 mb-0.5">
+            <span class="pill-badge pill-badge-gray text-[10px] font-bold">🕒 ${escapeHtml(timeLabel)}</span>
+            <span class="pill-badge pill-badge-blue text-[10px] font-bold">${escapeHtml(modeBadge)}</span>
+            ${isNow ? `<span class="pill-badge pill-badge-coral text-[10px] font-extrabold animate-pulse">🟢 NOW</span>` : ''}
+            ${isNext ? `<span class="pill-badge pill-badge-yellow text-[10px] font-extrabold">⏳ NEXT</span>` : ''}
+          </div>
+          <div class="habit-text font-bold truncate">${escapeHtml(habit.text)}</div>
+          ${habit.notes ? `<div class="text-[11px] text-secondary truncate">${escapeHtml(habit.notes)}</div>` : ''}
+        </div>
+        <div class="flex items-center gap-1 shrink-0">
+          ${showFocusBtn ? `
+            <button type="button" onclick="launchFocusFromHabit('${habit.id}')" class="px-2 py-1 rounded-lg bg-primary-fixed text-primary hover:bg-primary hover:text-white text-[11px] font-extrabold transition-colors" title="Launch Focus Room timer for this habit">
+              ▶ Focus
+            </button>
+          ` : ''}
+          <button type="button" class="p-1.5 rounded-lg text-secondary hover:text-primary hover:bg-surface-container transition-colors" onclick="openHabitEditorModal('${habit.id}')" title="Edit habit">
+            <span class="material-symbols-outlined text-[17px]">edit</span>
+          </button>
+          <button type="button" class="habit-delete-btn" onclick="deleteDailyHabit('${habit.id}')" title="Delete habit">
+            <span class="material-symbols-outlined text-[17px]">delete</span>
+          </button>
+        </div>
       </div>
     `;
   }).join('');
+
+  renderBuildLiveStatusStrip();
 }
 
 function toggleDailyHabit(habitId) {
   if (!AppState.dailyHabits) return;
-  const habit = AppState.dailyHabits.find(h => h.id === habitId);
-  if (!habit) return;
+  const idx = AppState.dailyHabits.findIndex(h => h.id === habitId);
+  if (idx === -1) return;
 
-  const todayStr = getTodayDateString();
-  const wasDone = (habit.lastCompletedDate === todayStr);
+  const habit = normalizeHabitRecord(AppState.dailyHabits[idx]);
+  AppState.dailyHabits[idx] = habit;
+
+  const targetDate = getSelectedBuildDate();
+  const wasDone = Boolean((habit.completedDates && habit.completedDates[targetDate]) || habit.lastCompletedDate === targetDate);
 
   if (wasDone) {
-    habit.lastCompletedDate = null;
+    if (habit.completedDates) delete habit.completedDates[targetDate];
+    if (habit.lastCompletedDate === targetDate) habit.lastCompletedDate = null;
     deductCoins(1, 'Daily habit unchecked');
     SoundSystem.playPop(340);
   } else {
-    habit.lastCompletedDate = todayStr;
+    if (!habit.completedDates) habit.completedDates = {};
+    habit.completedDates[targetDate] = true;
+    if (targetDate === getTodayDateString()) {
+      habit.lastCompletedDate = targetDate;
+    }
     addCoins(1, 'Daily habit completed');
     SoundSystem.playSuccessChime();
     triggerConfetti();
@@ -1226,27 +1993,7 @@ function toggleDailyHabit(habitId) {
 
   persistState();
   renderDailyHabits();
-}
-
-function handleAddHabitSubmit(e) {
-  if (e && e.preventDefault) e.preventDefault();
-  const input = document.getElementById('new-habit-input');
-  if (!input) return;
-  const text = input.value.trim();
-  if (!text) return;
-
-  if (!AppState.dailyHabits) AppState.dailyHabits = [];
-  AppState.dailyHabits.push({
-    id: 'dh-' + Date.now(),
-    text: text,
-    lastCompletedDate: null
-  });
-
-  input.value = '';
-  persistState();
-  renderDailyHabits();
-  SoundSystem.playPop(520);
-  showToast(`Added habit: "${text}"`, 'checklist_rtl');
+  updateMyDayWorkloadBadge();
 }
 
 function deleteDailyHabit(habitId) {
@@ -1258,8 +2005,609 @@ function deleteDailyHabit(habitId) {
   if (!AppState.deletedHabitIds.includes(habitId)) AppState.deletedHabitIds.push(habitId);
   persistState();
   renderDailyHabits();
+  updateMyDayWorkloadBadge();
   SoundSystem.playPop(280);
   showToast(`Deleted habit: "${habitName}"`, 'delete');
+}
+
+// --- Habit Editor Modal (3 Ways: Universal / Specific Date / Repeat on ___ Day) ---
+let habitEditorRepeatDays = [0];
+
+function setHabitEditorMode(mode) {
+  document.getElementById('habit-edit-mode').value = mode;
+  ['universal', 'specific_date', 'repeat_day'].forEach(m => {
+    const btn = document.getElementById(`habit-mode-btn-${m}`);
+    const panel = document.getElementById(`habit-fields-${m}`);
+    if (btn) btn.classList.toggle('active', m === mode);
+    if (panel) {
+      panel.classList.toggle('hidden', m !== mode);
+      panel.classList.toggle('flex', m === mode);
+    }
+  });
+  if (mode === 'repeat_day') updateHabitRepeatPreview();
+}
+
+function toggleHabitSameHolidayTime(isSame) {
+  const wrap = document.getElementById('habit-holiday-time-wrap');
+  if (wrap) wrap.classList.toggle('opacity-50', isSame);
+  if (isSame) syncHabitHolidayIfSame();
+}
+
+function syncHabitHolidayIfSame() {
+  const sameChk = document.getElementById('habit-edit-same-holiday');
+  if (!sameChk || !sameChk.checked) return;
+  const wkS = document.getElementById('habit-edit-wk-start')?.value || '';
+  const wkE = document.getElementById('habit-edit-wk-end')?.value || '';
+  const holS = document.getElementById('habit-edit-hol-start');
+  const holE = document.getElementById('habit-edit-hol-end');
+  if (holS) holS.value = wkS;
+  if (holE) holE.value = wkE;
+}
+
+function renderHabitRepeatWeekdays() {
+  document.querySelectorAll('#habit-repeat-weekdays-grid .habit-dow-btn').forEach(btn => {
+    const dow = parseInt(btn.dataset.dow, 10);
+    btn.classList.toggle('active', habitEditorRepeatDays.includes(dow));
+  });
+  updateHabitRepeatPreview();
+}
+
+function toggleHabitRepeatDow(dow) {
+  const idx = habitEditorRepeatDays.indexOf(dow);
+  if (idx !== -1) {
+    if (habitEditorRepeatDays.length > 1) {
+      habitEditorRepeatDays.splice(idx, 1);
+    }
+  } else {
+    habitEditorRepeatDays.push(dow);
+  }
+  renderHabitRepeatWeekdays();
+  SoundSystem.playPop();
+}
+
+function updateHabitRepeatPreview() {
+  const preview = document.getElementById('habit-repeat-preview-text');
+  if (!preview) return;
+  const occ = document.getElementById('habit-edit-repeat-occ')?.value || 'every';
+  const start = document.getElementById('habit-edit-rep-start')?.value || '10:00';
+  const end = document.getElementById('habit-edit-rep-end')?.value || '';
+  const dowFull = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
+  const occLabels = { every: 'Every', '1st': 'Every 1st', '2nd': 'Every 2nd', '3rd': 'Every 3rd', '4th': 'Every 4th', last: 'Every Last' };
+  const dayList = habitEditorRepeatDays.map(d => dowFull[d]).join(', ');
+  const timeTxt = end ? `${start} – ${end}` : start;
+  preview.textContent = `Repeats: ${occLabels[occ] || 'Every'} ${dayList} at ${timeTxt}`;
+}
+
+function openHabitEditorModal(habitId = null) {
+  const modal = document.getElementById('habit-editor-modal');
+  if (!modal) return;
+
+  const existingRaw = habitId ? (AppState.dailyHabits || []).find(h => h.id === habitId) : null;
+  const existing = existingRaw ? normalizeHabitRecord(existingRaw) : null;
+
+  document.getElementById('habit-editor-modal-title').textContent = existing ? 'Edit Timed Habit' : 'Add Timed Daily Habit';
+  document.getElementById('habit-edit-id').value = existing ? existing.id : '';
+  document.getElementById('habit-edit-title').value = existing ? existing.text : '';
+  document.getElementById('habit-edit-category').value = existing ? (existing.category || 'personal') : 'personal';
+  document.getElementById('habit-edit-notes').value = existing ? (existing.notes || '') : '';
+  document.getElementById('habit-edit-reminder').checked = existing ? (existing.reminderEnabled !== false) : true;
+
+  // Mode 1 values
+  document.getElementById('habit-edit-wk-start').value = existing?.workingStart || existing?.startTime || '07:00';
+  document.getElementById('habit-edit-wk-end').value = existing?.workingEnd || existing?.endTime || '07:15';
+  document.getElementById('habit-edit-hol-start').value = existing?.holidayStart || existing?.workingStart || existing?.startTime || '08:00';
+  document.getElementById('habit-edit-hol-end').value = existing?.holidayEnd || existing?.workingEnd || existing?.endTime || '08:15';
+  const sameChk = document.getElementById('habit-edit-same-holiday');
+  if (sameChk) {
+    sameChk.checked = Boolean(existing?.sameHolidayTime);
+    toggleHabitSameHolidayTime(sameChk.checked);
+  }
+
+  // Mode 2 values
+  document.getElementById('habit-edit-specific-date').value = existing?.specificDate || getSelectedBuildDate();
+  document.getElementById('habit-edit-spec-start').value = existing?.startTime || '10:00';
+  document.getElementById('habit-edit-spec-end').value = existing?.endTime || '10:30';
+
+  // Mode 3 values
+  document.getElementById('habit-edit-repeat-occ').value = existing?.repeatOccurrence || 'every';
+  document.getElementById('habit-edit-rep-start').value = existing?.startTime || '10:00';
+  document.getElementById('habit-edit-rep-end').value = existing?.endTime || '10:30';
+  habitEditorRepeatDays = (existing && Array.isArray(existing.repeatDays) && existing.repeatDays.length > 0)
+    ? existing.repeatDays.map(Number)
+    : [0];
+  renderHabitRepeatWeekdays();
+
+  setHabitEditorMode(existing?.mode || 'universal');
+  modal.classList.add('open');
+  SoundSystem.playPop();
+}
+
+function closeHabitEditorModal() {
+  const modal = document.getElementById('habit-editor-modal');
+  if (modal) modal.classList.remove('open');
+}
+
+function handleSaveHabitEditor(e) {
+  if (e && e.preventDefault) e.preventDefault();
+  const editId = document.getElementById('habit-edit-id')?.value || '';
+  const mode = document.getElementById('habit-edit-mode')?.value || 'universal';
+  const text = document.getElementById('habit-edit-title')?.value?.trim();
+  if (!text) return;
+
+  const category = document.getElementById('habit-edit-category')?.value || 'personal';
+  const notes = document.getElementById('habit-edit-notes')?.value?.trim() || '';
+  const reminderEnabled = Boolean(document.getElementById('habit-edit-reminder')?.checked);
+
+  if (!Array.isArray(AppState.dailyHabits)) AppState.dailyHabits = [];
+  const existingIdx = editId ? AppState.dailyHabits.findIndex(h => h.id === editId) : -1;
+  const prev = existingIdx !== -1 ? normalizeHabitRecord(AppState.dailyHabits[existingIdx]) : null;
+
+  const record = {
+    id: prev ? prev.id : ('dh-' + Date.now() + '-' + Math.random().toString(36).slice(2, 5)),
+    text,
+    mode,
+    category,
+    notes,
+    reminderEnabled,
+    completedDates: prev?.completedDates || {},
+    lastCompletedDate: prev?.lastCompletedDate || null,
+    excludedDates: prev?.excludedDates || []
+  };
+
+  if (mode === 'universal') {
+    const sameHol = Boolean(document.getElementById('habit-edit-same-holiday')?.checked);
+    record.workingStart = document.getElementById('habit-edit-wk-start')?.value || '07:00';
+    record.workingEnd = document.getElementById('habit-edit-wk-end')?.value || '';
+    record.sameHolidayTime = sameHol;
+    record.holidayStart = sameHol ? record.workingStart : (document.getElementById('habit-edit-hol-start')?.value || record.workingStart);
+    record.holidayEnd = sameHol ? record.workingEnd : (document.getElementById('habit-edit-hol-end')?.value || record.workingEnd);
+  } else if (mode === 'specific_date') {
+    const specDate = document.getElementById('habit-edit-specific-date')?.value || getSelectedBuildDate();
+    record.specificDate = specDate;
+    record.startTime = document.getElementById('habit-edit-spec-start')?.value || '10:00';
+    record.endTime = document.getElementById('habit-edit-spec-end')?.value || '';
+    AppState.selectedBuildDate = specDate;
+  } else if (mode === 'repeat_day') {
+    record.repeatOccurrence = document.getElementById('habit-edit-repeat-occ')?.value || 'every';
+    record.repeatDays = habitEditorRepeatDays.slice();
+    record.startTime = document.getElementById('habit-edit-rep-start')?.value || '10:00';
+    record.endTime = document.getElementById('habit-edit-rep-end')?.value || '';
+  }
+
+  if (existingIdx !== -1) {
+    AppState.dailyHabits[existingIdx] = record;
+    showToast(`Updated habit: "${text}"`, 'edit_calendar');
+  } else {
+    AppState.dailyHabits.push(record);
+    showToast(`Added habit: "${text}"`, 'checklist_rtl');
+  }
+
+  closeHabitEditorModal();
+  persistState();
+  renderBuildSection();
+  updateMyDayWorkloadBadge();
+  SoundSystem.playSuccessChime();
+}
+
+// --- Woke Up & Going to Sleep + Sunday Weekly Analytics Engine ---
+function computeSleepDurationBetween(prevDateStr, prevSleepHHMM, currDateStr, currWakeHHMM) {
+  if (!prevSleepHHMM || !currWakeHHMM) return null;
+  const sMins = timeStrToMins(prevSleepHHMM);
+  const wMins = timeStrToMins(currWakeHHMM);
+  if (sMins === null || wMins === null) return null;
+
+  // Construct timestamps: if bedtime was logged between 00:00-05:59, it belongs to early morning of currDateStr; else prevDateStr
+  const prevDt = new Date(prevDateStr + 'T00:00:00');
+  const currDt = new Date(currDateStr + 'T00:00:00');
+  if (isNaN(prevDt.getTime()) || isNaN(currDt.getTime())) return null;
+
+  let sleepMs;
+  if (sMins < 6 * 60) {
+    // Late night after midnight (belongs to next calendar morning)
+    const afterMidnight = new Date(prevDt.getTime() + 24 * 3600 * 1000);
+    afterMidnight.setHours(Math.floor(sMins / 60), sMins % 60, 0, 0);
+    sleepMs = afterMidnight.getTime();
+  } else {
+    prevDt.setHours(Math.floor(sMins / 60), sMins % 60, 0, 0);
+    sleepMs = prevDt.getTime();
+  }
+
+  currDt.setHours(Math.floor(wMins / 60), wMins % 60, 0, 0);
+  const wakeMs = currDt.getTime();
+
+  const diffMins = Math.round((wakeMs - sleepMs) / 60000);
+  if (diffMins >= 60 && diffMins <= 18 * 60) {
+    return diffMins;
+  }
+  return null;
+}
+
+function openWokeUpModal() {
+  const modal = document.getElementById('woke-up-modal');
+  if (!modal) return;
+  const todayStr = getTodayDateString();
+  const existing = AppState.dayLogs?.[todayStr];
+  const timeInput = document.getElementById('woke-up-time-input');
+  const subEl = document.getElementById('woke-up-date-subtitle');
+  const sleepPreview = document.getElementById('woke-up-sleep-preview');
+
+  if (timeInput) timeInput.value = existing?.wokeUpTime || getCurrentTimeHHMM();
+  if (subEl) subEl.textContent = formatBuildDateHeading(todayStr);
+
+  const defaultDayType = existing?.dayType || getBuildDayTypeForDate(todayStr);
+  document.querySelectorAll('input[name="woke-day-type"]').forEach(r => {
+    r.checked = r.value === defaultDayType;
+  });
+
+  // Preview sleep if yesterday had a bedtime logged
+  const yesterdayStr = getDateOffsetStr(-1, todayStr);
+  const yLog = AppState.dayLogs?.[yesterdayStr];
+  if (sleepPreview) {
+    if (yLog && yLog.goingToSleepTime && timeInput) {
+      const mins = computeSleepDurationBetween(yesterdayStr, yLog.goingToSleepTime, todayStr, timeInput.value);
+      if (mins) {
+        sleepPreview.textContent = `🌙 Bedtime last night: ${yLog.goingToSleepTime} → Estimated sleep: ${formatDurationMinutes(mins)}`;
+        sleepPreview.classList.remove('hidden');
+      } else {
+        sleepPreview.classList.add('hidden');
+      }
+    } else {
+      sleepPreview.classList.add('hidden');
+    }
+  }
+
+  modal.classList.add('open');
+  SoundSystem.playPop();
+}
+
+function closeWokeUpModal() {
+  const modal = document.getElementById('woke-up-modal');
+  if (modal) modal.classList.remove('open');
+}
+
+function handleWokeUpSubmit(e) {
+  if (e && e.preventDefault) e.preventDefault();
+  const todayStr = getTodayDateString();
+  const wakeTime = document.getElementById('woke-up-time-input')?.value || getCurrentTimeHHMM();
+  let dayType = 'working';
+  document.querySelectorAll('input[name="woke-day-type"]').forEach(r => {
+    if (r.checked) dayType = r.value;
+  });
+
+  if (!AppState.dayLogs) AppState.dayLogs = {};
+  const yesterdayStr = getDateOffsetStr(-1, todayStr);
+  const yLog = AppState.dayLogs[yesterdayStr];
+  const sleepMins = yLog?.goingToSleepTime
+    ? computeSleepDurationBetween(yesterdayStr, yLog.goingToSleepTime, todayStr, wakeTime)
+    : (AppState.dayLogs[todayStr]?.sleepDurationMinutes || null);
+
+  AppState.dayLogs[todayStr] = Object.assign({}, AppState.dayLogs[todayStr] || {}, {
+    date: todayStr,
+    wokeUpTime: wakeTime,
+    dayType: dayType,
+    sleepDurationMinutes: sleepMins
+  });
+
+  if (!AppState.buildDayModeOverrides) AppState.buildDayModeOverrides = {};
+  AppState.buildDayModeOverrides[todayStr] = dayType;
+  AppState.selectedBuildDate = todayStr;
+
+  closeWokeUpModal();
+  persistState();
+  renderBuildSection();
+  updateMyDayWorkloadBadge();
+  SoundSystem.playSuccessChime();
+
+  const label = dayType === 'working' ? 'Working Day' : dayType === 'holiday' ? 'Holiday (Class alerts paused!)' : 'Weekend';
+  showToast(`☀️ Good morning! Woke at ${wakeTime} • ${label}`, 'wb_sunny');
+}
+
+function openGoingSleepEntry() {
+  const todayStr = getTodayDateString();
+  const dow = new Date().getDay();
+  if (dow === 0) {
+    openSundayAnalyticsModal();
+  } else {
+    openGoingSleepModal(todayStr);
+  }
+}
+
+function openGoingSleepModal(dateStr = null) {
+  const modal = document.getElementById('going-sleep-modal');
+  if (!modal) return;
+  const target = dateStr || getTodayDateString();
+  const existing = AppState.dayLogs?.[target];
+  const timeInput = document.getElementById('going-sleep-time-input');
+  const subEl = document.getElementById('going-sleep-date-subtitle');
+  const summaryEl = document.getElementById('going-sleep-day-summary');
+
+  if (timeInput) timeInput.value = existing?.goingToSleepTime || getCurrentTimeHHMM();
+  if (subEl) subEl.textContent = formatBuildDateHeading(target);
+
+  const habits = getTimedHabitsForDate(target);
+  const doneHabits = habits.filter(h => h.completed).length;
+  const studySecs = AppState.weeklyTracking?.dailyStudySeconds?.[target] || 0;
+  const tasksDone = AppState.weeklyTracking?.dailyTasksCompleted?.[target] || 0;
+
+  if (summaryEl) {
+    summaryEl.innerHTML = `
+      <div class="flex justify-between"><span>☀️ Wake Time:</span><strong>${escapeHtml(existing?.wokeUpTime || 'Not logged')}</strong></div>
+      <div class="flex justify-between"><span>📅 Timetable Mode:</span><strong>${isHolidayTimetableForDate(target) ? 'Holiday / Weekend' : 'Working Day'}</strong></div>
+      <div class="flex justify-between"><span>✅ Habits Followed:</span><strong>${doneHabits} / ${habits.length}</strong></div>
+      <div class="flex justify-between"><span>⏱️ Focus Study:</span><strong>${formatSecondsToPretty(studySecs)}</strong></div>
+      <div class="flex justify-between"><span>📚 Tasks / HWs Done:</span><strong>${tasksDone}</strong></div>
+    `;
+  }
+
+  modal.classList.add('open');
+  SoundSystem.playPop();
+}
+
+function closeGoingSleepModal() {
+  const modal = document.getElementById('going-sleep-modal');
+  if (modal) modal.classList.remove('open');
+}
+
+function recordDaySleepSnapshot(dateStr, sleepTimeHHMM) {
+  if (!AppState.dayLogs) AppState.dayLogs = {};
+  const habits = getTimedHabitsForDate(dateStr);
+  const doneHabits = habits.filter(h => h.completed).length;
+  const studySecs = AppState.weeklyTracking?.dailyStudySeconds?.[dateStr] || 0;
+  const tasksDone = AppState.weeklyTracking?.dailyTasksCompleted?.[dateStr] || 0;
+  const prev = AppState.dayLogs[dateStr] || {};
+  const dayType = prev.dayType || getBuildDayTypeForDate(dateStr);
+
+  AppState.dayLogs[dateStr] = Object.assign({}, prev, {
+    date: dateStr,
+    dayType: dayType,
+    goingToSleepTime: sleepTimeHHMM,
+    habitsCompleted: doneHabits,
+    habitsScheduled: habits.length,
+    studySeconds: studySecs,
+    tasksDone: tasksDone,
+    wrappedUpAt: Date.now()
+  });
+}
+
+function handleGoingSleepSubmit(e) {
+  if (e && e.preventDefault) e.preventDefault();
+  const todayStr = getTodayDateString();
+  const sleepTime = document.getElementById('going-sleep-time-input')?.value || getCurrentTimeHHMM();
+  recordDaySleepSnapshot(todayStr, sleepTime);
+
+  closeGoingSleepModal();
+  persistState();
+  renderBuildSection();
+  SoundSystem.playSuccessChime();
+  showToast(`🌙 Sleep logged at ${sleepTime}. Rest well!`, 'bedtime');
+}
+
+function getMondayOfWeekDateStr(refDateStr = null) {
+  const target = refDateStr || getTodayDateString();
+  const parts = target.split('-').map(Number);
+  const d = new Date(parts[0], parts[1] - 1, parts[2]);
+  const dow = d.getDay(); // 0=Sun..6=Sat
+  const diffToMon = dow === 0 ? -6 : (1 - dow);
+  return getDateOffsetStr(diffToMon, target);
+}
+
+function buildWeeklyReportSnapshot(refDateStr = null) {
+  const anchor = refDateStr || getTodayDateString();
+  const weekStart = getMondayOfWeekDateStr(anchor);
+  const weekEnd = getDateOffsetStr(6, weekStart);
+
+  const days = [];
+  let totalSleepMinutes = 0;
+  let sleepDaysLogged = 0;
+  let totalStudySeconds = 0;
+  let focusSessionsCount = 0;
+  let tasksDoneTotal = 0;
+  let habitsCompleted = 0;
+  let habitsScheduled = 0;
+  let workingDaysCount = 0;
+  let holidayDaysCount = 0;
+
+  const dayNames = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
+
+  for (let i = 0; i < 7; i++) {
+    const dStr = getDateOffsetStr(i, weekStart);
+    const log = AppState.dayLogs?.[dStr] || {};
+    const dayHabits = getTimedHabitsForDate(dStr);
+    const hDone = dayHabits.filter(h => h.completed).length;
+    const hTotal = dayHabits.length;
+    const studySecs = AppState.weeklyTracking?.dailyStudySeconds?.[dStr] ?? log.studySeconds ?? 0;
+    const sessions = AppState.weeklyTracking?.dailyFocusSessions?.[dStr] || 0;
+    const tasksDone = AppState.weeklyTracking?.dailyTasksCompleted?.[dStr] ?? log.tasksDone ?? 0;
+    const dayType = log.dayType || getBuildDayTypeForDate(dStr);
+    const sleepMins = typeof log.sleepDurationMinutes === 'number' ? log.sleepDurationMinutes : null;
+
+    if (sleepMins !== null && sleepMins > 0) {
+      totalSleepMinutes += sleepMins;
+      sleepDaysLogged++;
+    }
+    totalStudySeconds += studySecs;
+    focusSessionsCount += sessions;
+    tasksDoneTotal += tasksDone;
+    habitsCompleted += hDone;
+    habitsScheduled += hTotal;
+    if (dayType === 'working') workingDaysCount++;
+    else holidayDaysCount++;
+
+    days.push({
+      date: dStr,
+      dayName: dayNames[i],
+      dayType,
+      wokeUpTime: log.wokeUpTime || null,
+      goingToSleepTime: log.goingToSleepTime || null,
+      sleepDurationMinutes: sleepMins,
+      studySeconds: studySecs,
+      focusSessions: sessions,
+      tasksDone,
+      habitsCompleted: hDone,
+      habitsScheduled: hTotal
+    });
+  }
+
+  const startD = new Date(weekStart + 'T00:00:00');
+  const endD = new Date(weekEnd + 'T00:00:00');
+  const label = `${startD.toLocaleDateString(undefined, { month: 'short', day: 'numeric' })} – ${endD.toLocaleDateString(undefined, { month: 'short', day: 'numeric', year: 'numeric' })}`;
+
+  return {
+    id: `week-${weekStart}`,
+    weekStart,
+    weekEnd,
+    label,
+    createdAt: Date.now(),
+    avgSleepMinutes: sleepDaysLogged > 0 ? Math.round(totalSleepMinutes / sleepDaysLogged) : 0,
+    totalSleepMinutes,
+    sleepDaysLogged,
+    totalStudySeconds,
+    focusSessionsCount,
+    tasksDoneTotal,
+    habitsCompleted,
+    habitsScheduled,
+    habitCompletionRate: habitsScheduled > 0 ? Math.round((habitsCompleted / habitsScheduled) * 100) : 0,
+    workingDaysCount,
+    holidayDaysCount,
+    days
+  };
+}
+
+function renderWeeklyReportHTML(report) {
+  const avgSleepStr = report.sleepDaysLogged > 0 ? formatDurationMinutes(report.avgSleepMinutes) : 'No sleep pairs yet';
+  const totalSleepStr = report.sleepDaysLogged > 0 ? formatDurationMinutes(report.totalSleepMinutes) : '0m';
+  const studyStr = formatSecondsToPretty(report.totalStudySeconds || 0);
+
+  return `
+    <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+      <div class="p-3.5 rounded-2xl bg-indigo-50 border border-indigo-200">
+        <div class="text-[11px] font-extrabold uppercase tracking-wider text-indigo-700">😴 Sleep Got</div>
+        <div class="font-headline-md text-indigo-950 font-black mt-0.5">${avgSleepStr} <span class="text-xs font-bold">/ night</span></div>
+        <div class="text-[11px] text-indigo-800 mt-0.5">${totalSleepStr} total (${report.sleepDaysLogged} nights logged)</div>
+      </div>
+
+      <div class="p-3.5 rounded-2xl bg-rose-50 border border-rose-200">
+        <div class="text-[11px] font-extrabold uppercase tracking-wider text-rose-700">📚 Work Done</div>
+        <div class="font-headline-md text-rose-950 font-black mt-0.5">${studyStr}</div>
+        <div class="text-[11px] text-rose-800 mt-0.5">${report.focusSessionsCount} focus blocks • ${report.tasksDoneTotal} tasks/HWs</div>
+      </div>
+
+      <div class="p-3.5 rounded-2xl bg-emerald-50 border border-emerald-200">
+        <div class="text-[11px] font-extrabold uppercase tracking-wider text-emerald-700">✅ Habits Followed</div>
+        <div class="font-headline-md text-emerald-950 font-black mt-0.5">${report.habitCompletionRate}%</div>
+        <div class="text-[11px] text-emerald-800 mt-0.5">${report.habitsCompleted} / ${report.habitsScheduled} checked (${report.workingDaysCount}W / ${report.holidayDaysCount}H)</div>
+      </div>
+    </div>
+
+    <div class="rounded-2xl border border-hairline-border overflow-hidden">
+      <div class="bg-surface-container-low px-3.5 py-2 text-[11px] font-extrabold uppercase tracking-wider text-secondary border-b border-hairline-border">
+        Mon – Sun Daily Breakdown
+      </div>
+      <div class="divide-y divide-hairline-border">
+        ${(report.days || []).map(day => {
+          const hPct = day.habitsScheduled > 0 ? Math.round((day.habitsCompleted / day.habitsScheduled) * 100) : 0;
+          const sleepTxt = day.sleepDurationMinutes ? formatDurationMinutes(day.sleepDurationMinutes) : '—';
+          const typeEmoji = day.dayType === 'working' ? '💼' : (day.dayType === 'holiday' ? '🎉' : '☀️');
+          return `
+            <div class="px-3.5 py-2.5 flex flex-wrap items-center justify-between gap-2 text-xs bg-surface-container-lowest">
+              <div class="flex items-center gap-2 min-w-[130px]">
+                <span class="font-extrabold text-on-surface w-8">${day.dayName}</span>
+                <span title="${day.dayType}">${typeEmoji}</span>
+                <span class="text-[11px] text-secondary">${day.wokeUpTime ? `☀️${day.wokeUpTime}` : '—'} ${day.goingToSleepTime ? `→ 🌙${day.goingToSleepTime}` : ''}</span>
+              </div>
+              <div class="flex items-center gap-3 text-[11px] font-bold">
+                <span class="text-indigo-700">😴 ${sleepTxt}</span>
+                <span class="text-rose-700">⏱️ ${formatSecondsToPretty(day.studySeconds || 0)}</span>
+                <span class="text-emerald-700">✅ ${day.habitsCompleted}/${day.habitsScheduled} (${hPct}%)</span>
+              </div>
+            </div>
+          `;
+        }).join('')}
+      </div>
+    </div>
+  `;
+}
+
+function openSundayAnalyticsModal() {
+  const modal = document.getElementById('sunday-analytics-modal');
+  if (!modal) return;
+
+  const todayStr = getTodayDateString();
+  const sleepInput = document.getElementById('sunday-sleep-time-input');
+  if (sleepInput) {
+    sleepInput.value = AppState.dayLogs?.[todayStr]?.goingToSleepTime || getCurrentTimeHHMM();
+  }
+
+  const report = buildWeeklyReportSnapshot(todayStr);
+  const rangeEl = document.getElementById('sunday-analytics-range-label');
+  const bodyEl = document.getElementById('sunday-analytics-body');
+  if (rangeEl) rangeEl.textContent = `${report.label} • Saved to Rewards Analytics`;
+  if (bodyEl) bodyEl.innerHTML = renderWeeklyReportHTML(report);
+
+  modal.classList.add('open');
+  SoundSystem.playPop();
+}
+
+function closeSundayAnalyticsModal() {
+  const modal = document.getElementById('sunday-analytics-modal');
+  if (modal) modal.classList.remove('open');
+}
+
+function confirmSundayGoingToSleep() {
+  const todayStr = getTodayDateString();
+  const sleepTime = document.getElementById('sunday-sleep-time-input')?.value || getCurrentTimeHHMM();
+
+  recordDaySleepSnapshot(todayStr, sleepTime);
+
+  const report = buildWeeklyReportSnapshot(todayStr);
+  if (!Array.isArray(AppState.weeklyReports)) AppState.weeklyReports = [];
+  const existingIdx = AppState.weeklyReports.findIndex(r => r.id === report.id);
+  if (existingIdx !== -1) {
+    AppState.weeklyReports[existingIdx] = report;
+  } else {
+    AppState.weeklyReports.unshift(report);
+  }
+  AppState.selectedWeeklyReportId = report.id;
+
+  closeSundayAnalyticsModal();
+  persistState();
+  renderBuildSection();
+  if (typeof renderFocusAnalytics === 'function') {
+    renderFocusAnalytics(AppState.analytics?.activeTab || 'weekly');
+  }
+  SoundSystem.playFanfare();
+  triggerConfetti();
+  showToast(`🌙 Good night! Bedtime (${sleepTime}) & Weekly Report saved to Rewards Analytics!`, 'insights');
+}
+
+function toggleDailyTimetableReminders() {
+  AppState.habitRemindersEnabled = AppState.habitRemindersEnabled === false;
+  updateDailyTimetableReminderUI();
+  persistState();
+  SoundSystem.playPop();
+  showToast(
+    AppState.habitRemindersEnabled ? '🔔 Timed Habit alerts ON' : '🔕 Timed Habit alerts OFF',
+    AppState.habitRemindersEnabled ? 'notifications_active' : 'notifications_off'
+  );
+}
+
+function updateDailyTimetableReminderUI() {
+  const enabled = AppState.habitRemindersEnabled !== false;
+  const btn = document.getElementById('daily-tt-reminder-toggle-btn');
+  const icon = document.getElementById('daily-tt-reminder-icon');
+  const txt = document.getElementById('daily-tt-reminder-text');
+  if (btn) {
+    btn.className = enabled
+      ? 'px-3 py-1.5 rounded-full bg-emerald-400/20 hover:bg-emerald-400/30 text-emerald-100 border border-emerald-300/30 text-xs font-bold flex items-center gap-1.5 transition-colors cursor-pointer'
+      : 'px-3 py-1.5 rounded-full bg-white/10 hover:bg-white/20 text-slate-300 border border-white/15 text-xs font-bold flex items-center gap-1.5 transition-colors cursor-pointer';
+  }
+  if (icon) icon.textContent = enabled ? 'notifications_active' : 'notifications_off';
+  if (txt) txt.textContent = enabled ? 'Habit Alerts: ON' : 'Habit Alerts: OFF';
+}
+
+function handleAddHabitSubmit(e) {
+  if (e && e.preventDefault) e.preventDefault();
+  openHabitEditorModal();
 }
 
 // =======================================================================
@@ -1417,13 +2765,19 @@ function toggleBuildTodo(todoId) {
   todo.completed = !todo.completed;
   todo.completedAt = todo.completed ? Date.now() : null;
 
+  const todayStr = getTodayDateString();
+  if (!AppState.weeklyTracking) AppState.weeklyTracking = {};
+  if (!AppState.weeklyTracking.dailyTasksCompleted) AppState.weeklyTracking.dailyTasksCompleted = {};
+
   if (todo.completed) {
     addCoins(1, 'To-Do completed');
+    AppState.weeklyTracking.dailyTasksCompleted[todayStr] = (AppState.weeklyTracking.dailyTasksCompleted[todayStr] || 0) + 1;
     SoundSystem.playSuccessChime();
     triggerConfetti();
     showToast('Completed: "' + todo.text + '" (+1 Coin) 🎉', 'task_alt');
   } else {
     deductCoins(1, 'To-Do unchecked');
+    AppState.weeklyTracking.dailyTasksCompleted[todayStr] = Math.max(0, (AppState.weeklyTracking.dailyTasksCompleted[todayStr] || 0) - 1);
     SoundSystem.playPop(340);
   }
 
@@ -1985,9 +3339,92 @@ function applyStateData(parsed) {
     );
   }
   if (parsed.dailyHabits && Array.isArray(parsed.dailyHabits)) {
-    AppState.dailyHabits = parsed.dailyHabits.filter(
-      item => !(item && item.id === 'dh-3' && item.text === 'Drink a glass of water after waking up')
-    );
+    AppState.dailyHabits = parsed.dailyHabits
+      .filter(item => !(item && item.id === 'dh-3' && item.text === 'Drink a glass of water after waking up'))
+      .map(normalizeHabitRecord)
+      .filter(Boolean);
+  }
+  if (parsed.dayLogs && typeof parsed.dayLogs === 'object' && !Array.isArray(parsed.dayLogs)) {
+    AppState.dayLogs = parsed.dayLogs;
+  }
+  if (Array.isArray(parsed.weeklyReports)) {
+    AppState.weeklyReports = parsed.weeklyReports;
+  }
+  if (parsed.buildDayModeOverrides && typeof parsed.buildDayModeOverrides === 'object') {
+    AppState.buildDayModeOverrides = parsed.buildDayModeOverrides;
+  }
+  if (parsed.habitRemindersEnabled !== undefined) {
+    AppState.habitRemindersEnabled = parsed.habitRemindersEnabled !== false;
+  } else if (parsed.dailyTimetableRemindersEnabled !== undefined) {
+    AppState.habitRemindersEnabled = parsed.dailyTimetableRemindersEnabled !== false;
+  }
+  if (parsed.equippedStickerId !== undefined) {
+    AppState.equippedStickerId = parsed.equippedStickerId;
+  }
+  if (parsed.stickerSortOrder) {
+    AppState.stickerSortOrder = parsed.stickerSortOrder;
+  }
+  if (parsed.habitMigrationV2Done !== undefined) {
+    AppState.habitMigrationV2Done = !!parsed.habitMigrationV2Done;
+  }
+  // Smooth one-time migration for any custom non-preset dailyTimetable / dailyRoutineRules into timed dailyHabits
+  if (!AppState.habitMigrationV2Done) {
+    const existingIds = new Set((AppState.dailyHabits || []).map(h => h.id));
+    if (Array.isArray(parsed.dailyRoutineRules)) {
+      parsed.dailyRoutineRules.forEach(rule => {
+        if (!rule || !rule.title) return;
+        const rid = String(rule.id || '');
+        if (rid.startsWith('rule-wkday-') || rid.startsWith('rule-hol-') || rid.startsWith('rule-sun-') || rid.startsWith('rule-2')) return;
+        if (existingIds.has(rid)) return;
+        const rec = {
+          id: rid || ('dh-mig-' + Date.now()),
+          text: rule.title,
+          mode: rule.recurrence === 'daily' ? 'universal' : 'repeat_day',
+          workingStart: rule.startTime || '09:00',
+          workingEnd: rule.endTime || '',
+          holidayStart: rule.startTime || '09:00',
+          holidayEnd: rule.endTime || '',
+          sameHolidayTime: true,
+          startTime: rule.startTime || '09:00',
+          endTime: rule.endTime || '',
+          repeatOccurrence: rule.recurrence === 'second_saturday' || rule.recurrence === 'second_sunday' ? '2nd' : 'every',
+          repeatDays: rule.recurrence === 'weekdays' ? [1,2,3,4,5] : rule.recurrence === 'weekends' ? [0,6] : rule.recurrence === 'second_saturday' ? [6] : [0],
+          category: rule.category || 'task',
+          notes: rule.notes || '',
+          reminderEnabled: rule.reminderEnabled !== false,
+          completedDates: rule.completedDates || {},
+          excludedDates: rule.excludedDates || []
+        };
+        AppState.dailyHabits.push(normalizeHabitRecord(rec));
+        existingIds.add(rec.id);
+      });
+    }
+    if (parsed.dailyTimetable && typeof parsed.dailyTimetable === 'object') {
+      Object.entries(parsed.dailyTimetable).forEach(([dStr, list]) => {
+        if (!Array.isArray(list)) return;
+        list.forEach(t => {
+          if (!t || !t.title) return;
+          const tid = String(t.id || ('dh-date-' + dStr + '-' + t.title));
+          if (existingIds.has(tid)) return;
+          const comp = {};
+          if (t.completed) comp[dStr] = true;
+          AppState.dailyHabits.push(normalizeHabitRecord({
+            id: tid,
+            text: t.title,
+            mode: 'specific_date',
+            specificDate: dStr,
+            startTime: t.startTime || '09:00',
+            endTime: t.endTime || '',
+            category: t.category || 'task',
+            notes: t.notes || '',
+            reminderEnabled: t.reminderEnabled !== false,
+            completedDates: comp
+          }));
+          existingIds.add(tid);
+        });
+      });
+    }
+    AppState.habitMigrationV2Done = true;
   }
   if (parsed.buildTodos && Array.isArray(parsed.buildTodos)) {
     AppState.buildTodos = parsed.buildTodos;
@@ -1996,7 +3433,11 @@ function applyStateData(parsed) {
     AppState.challenges = parsed.challenges;
   }
   if (parsed.weeklyTracking) {
-    AppState.weeklyTracking = Object.assign({}, AppState.weeklyTracking, parsed.weeklyTracking);
+    AppState.weeklyTracking = Object.assign({
+      dailyStudySeconds: {},
+      dailyFocusSessions: {},
+      dailyTasksCompleted: {}
+    }, AppState.weeklyTracking, parsed.weeklyTracking);
   }
   if (parsed.sentNotificationKeys) {
     AppState.sentNotificationKeys = Object.assign({}, parsed.sentNotificationKeys);
@@ -2004,24 +3445,6 @@ function applyStateData(parsed) {
 
   if (parsed.schedule && Array.isArray(parsed.schedule)) {
     AppState.schedule = parsed.schedule;
-  }
-  if (parsed.dailyTimetable && typeof parsed.dailyTimetable === 'object' && !Array.isArray(parsed.dailyTimetable)) {
-    AppState.dailyTimetable = parsed.dailyTimetable;
-  }
-  if (Array.isArray(parsed.dailyRoutineRules)) {
-    AppState.dailyRoutineRules = parsed.dailyRoutineRules;
-  }
-  if (parsed.routinePreset2027Applied !== undefined) {
-    AppState.routinePreset2027Applied = !!parsed.routinePreset2027Applied;
-  }
-  if (parsed.dailyTimetableRemindersEnabled !== undefined) {
-    AppState.dailyTimetableRemindersEnabled = parsed.dailyTimetableRemindersEnabled;
-  }
-  // Smooth upgrade for existing cloud/backup accounts: seed 2026-2027 routine & Writing/Meditation daily habit once
-  if (!AppState.routinePreset2027Applied && (!Array.isArray(AppState.dailyRoutineRules) || AppState.dailyRoutineRules.length === 0)) {
-    ensureWritingMeditationDailyHabit();
-    AppState.dailyRoutineRules = getBuildPresetRoutineRules2026_2027();
-    AppState.routinePreset2027Applied = true;
   }
   if (parsed.ambientSettings && typeof parsed.ambientSettings === 'object') {
     AppState.ambientSettings = Object.assign({
@@ -2197,10 +3620,13 @@ function buildPersistPayload() {
     resetEpoch: AppState.resetEpoch || CURRENT_RESET_EPOCH,
     user: AppState.user,
     schedule: AppState.schedule,
-    dailyTimetable: AppState.dailyTimetable || {},
-    dailyRoutineRules: Array.isArray(AppState.dailyRoutineRules) ? AppState.dailyRoutineRules : [],
-    routinePreset2027Applied: !!AppState.routinePreset2027Applied,
-    dailyTimetableRemindersEnabled: AppState.dailyTimetableRemindersEnabled !== false,
+    dayLogs: AppState.dayLogs || {},
+    weeklyReports: Array.isArray(AppState.weeklyReports) ? AppState.weeklyReports : [],
+    buildDayModeOverrides: AppState.buildDayModeOverrides || {},
+    habitRemindersEnabled: AppState.habitRemindersEnabled !== false,
+    habitMigrationV2Done: !!AppState.habitMigrationV2Done,
+    equippedStickerId: AppState.equippedStickerId || null,
+    stickerSortOrder: AppState.stickerSortOrder || 'default',
     ambientSettings: AppState.ambientSettings || { sound: 'off', volume: 70, muted: false, syncWithTimer: true },
     assignments: AppState.assignments,
     timetable: AppState.timetable,
@@ -2230,12 +3656,12 @@ function persistState() {
   try {
     // Safety check: if state is currently blank template (default Scholar, 0 coins, 0 movies, 0 schedule),
     // and we haven't loaded saved state yet, NEVER wipe persistent storage!
-    const hasDailyTT = AppState.dailyTimetable && Object.keys(AppState.dailyTimetable).length > 0;
+    const hasDayLogs = AppState.dayLogs && Object.keys(AppState.dayLogs).length > 0;
     const isDefaultBlank = (!AppState.user || AppState.user.name === 'Scholar') &&
                            (!AppState.user || (AppState.user.coins || 0) === 0) &&
                            (!AppState.wheelState?.movies || AppState.wheelState.movies.length === 0) &&
                            (!AppState.schedule || AppState.schedule.length === 0) &&
-                           !hasDailyTT;
+                           !hasDayLogs;
 
     if (!hasLoadedPersistedState && isDefaultBlank) {
       return;
@@ -2277,12 +3703,12 @@ function syncAndroidWidgetFromState() {
   if (typeof window === 'undefined' || !window.Capacitor?.Plugins?.StudyWidgetBridge) return;
   try {
     const todayStr = getTodayDateString();
-    const todayTasks = getDailyTimetableTasksForDate(todayStr);
+    const todayTasks = getTimedHabitsForDate(todayStr);
 
     const doneCount = todayTasks.filter(t => t.completed).length;
     const summaryLines = todayTasks.slice(0, 4).map(t => {
       const icon = t.completed ? '✓' : '○';
-      return `${icon} ${t.startTime || '--:--'} ${t.title}`;
+      return `${icon} ${t.startTime || '--:--'} ${t.text}`;
     });
 
     const pendingHws = (AppState.assignments || [])
@@ -2295,7 +3721,7 @@ function syncAndroidWidgetFromState() {
       streakDays: Number(AppState.user?.streakDays || 0),
       tasksCount: todayTasks.length,
       doneCount: doneCount,
-      tasksSummary: summaryLines.length > 0 ? summaryLines.join('\n') : 'No tasks scheduled today.\nTap to plan your day!',
+      tasksSummary: summaryLines.length > 0 ? summaryLines.join('\n') : 'No timed habits today.\nTap to plan your day!',
       hwPendingCount: pendingHws.length,
       nextPendingHw: pendingHws[0]?.title || '',
       updatedAt: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
@@ -2331,11 +3757,11 @@ async function syncNativeAndroidScheduledAlarms() {
     const scheduled = [];
     let nextId = 100001;
 
-    // 1. Daily Timetable tasks (today & next 2 days, including 2026-2027 Repeat Rules!)
-    if (AppState.dailyTimetableRemindersEnabled !== false) {
+    // 1. Build Yourself Timed Daily Habits (today & next 2 days)
+    if (AppState.habitRemindersEnabled !== false) {
       [0, 1, 2].forEach(offset => {
         const dStr = getDateOffsetStr(offset);
-        const list = getDailyTimetableTasksForDate(dStr);
+        const list = getTimedHabitsForDate(dStr);
         list.forEach(t => {
           if (t.completed || t.reminderEnabled === false || !t.startTime) return;
           const [hh, mm] = String(t.startTime).split(':').map(n => parseInt(n, 10));
@@ -2346,16 +3772,16 @@ async function syncNativeAndroidScheduledAlarms() {
           if (atMs - 10 * 60000 > nowMs) {
             scheduled.push({
               id: nextId++,
-              title: `⏰ In 10m: ${t.title}`,
-              body: `Daily Timetable at ${t.startTime}`,
+              title: `⏰ In 10m: ${t.text}`,
+              body: `Daily Habit at ${t.startTime}`,
               schedule: { at: new Date(atMs - 10 * 60000), allowWhileIdle: true }
             });
           }
           if (atMs > nowMs) {
             scheduled.push({
               id: nextId++,
-              title: `🚀 Starting Now: ${t.title}`,
-              body: `Daily Timetable (${t.startTime}${t.endTime ? ' - ' + t.endTime : ''})`,
+              title: `🚀 Starting Now: ${t.text}`,
+              body: `Daily Habit (${t.startTime}${t.endTime ? ' - ' + t.endTime : ''})`,
               schedule: { at: new Date(atMs), allowWhileIdle: true }
             });
           }
@@ -2984,6 +4410,11 @@ const ReminderEngine = {
 
   checkTimetableReminders() {
     if (AppState.timetable?.remindersEnabled === false) return;
+    const todayStr = getTodayDateString();
+    // Smart Holiday Class-Alert Pause: if today is marked Holiday or Weekend, pause Weekly Class Timetable alerts
+    if (typeof isHolidayTimetableForDate === 'function' && isHolidayTimetableForDate(todayStr)) {
+      return;
+    }
     const now = new Date();
     const dayNames = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
     const todayName = dayNames[now.getDay()];
@@ -2995,7 +4426,6 @@ const ReminderEngine = {
     if (d === -1) return;
 
     const todayMidnight = new Date(now.getFullYear(), now.getMonth(), now.getDate()).getTime();
-    const todayStr = now.toISOString().split('T')[0];
 
     for (let p = 0; p < tt.periodsCount; p++) {
       const cellKey = `${d}-${p}`;
@@ -3027,43 +4457,43 @@ const ReminderEngine = {
   },
 
   checkDailyTimetableReminders() {
-    if (AppState.dailyTimetableRemindersEnabled === false) return;
+    if (AppState.habitRemindersEnabled === false) return;
     const now = new Date();
     const todayStr = getTodayDateString();
-    const tasks = getDailyTimetableTasksForDate(todayStr);
-    if (tasks.length === 0) return;
+    const habits = getTimedHabitsForDate(todayStr);
+    if (habits.length === 0) return;
 
     const nowMins = now.getHours() * 60 + now.getMinutes();
-    tasks.forEach(task => {
-      if (task.completed || task.reminderEnabled === false || !task.startTime) return;
-      const parts = String(task.startTime).split(':');
+    habits.forEach(habit => {
+      if (habit.completed || habit.reminderEnabled === false || !habit.startTime) return;
+      const parts = String(habit.startTime).split(':');
       if (parts.length < 2) return;
       const startMins = (parseInt(parts[0], 10) || 0) * 60 + (parseInt(parts[1], 10) || 0);
       const diff = startMins - nowMins;
 
       if (diff >= 9 && diff <= 11) {
-        const key10 = `dtt-10m-${todayStr}-${task.id}`;
+        const key10 = `dtt-10m-${todayStr}-${habit.id}`;
         if (!AppState.sentNotificationKeys[key10]) {
           AppState.sentNotificationKeys[key10] = Date.now();
           persistState();
           NotificationQueueManager.enqueue({
-            title: `⏰ In 10m: ${task.title}`,
-            body: `Daily Timetable block starts at ${task.startTime}${task.endTime ? ' - ' + task.endTime : ''}.`,
+            title: `⏰ In 10m: ${habit.text}`,
+            body: `Daily Habit starts at ${habit.startTime}${habit.endTime ? ' - ' + habit.endTime : ''}.`,
             type: 'info',
-            view: 'daily-timetable',
+            view: 'build',
             tag: key10
           });
         }
       } else if (diff >= 0 && diff <= 1) {
-        const keyNow = `dtt-now-${todayStr}-${task.id}`;
+        const keyNow = `dtt-now-${todayStr}-${habit.id}`;
         if (!AppState.sentNotificationKeys[keyNow]) {
           AppState.sentNotificationKeys[keyNow] = Date.now();
           persistState();
           NotificationQueueManager.enqueue({
-            title: `🚀 Starting Now: ${task.title}`,
-            body: `Scheduled on your Daily Timetable (${task.startTime}${task.endTime ? ' - ' + task.endTime : ''}).`,
+            title: `🚀 Starting Now: ${habit.text}`,
+            body: `Scheduled in Build Yourself (${habit.startTime}${habit.endTime ? ' - ' + habit.endTime : ''}).`,
             type: 'info',
-            view: 'daily-timetable',
+            view: 'build',
             tag: keyNow
           });
         }
@@ -3325,11 +4755,14 @@ function triggerConfetti() {
 
 // Router & View Switcher (My Day, Focus Room with Homework Hub, Build Yourself, Rewards, Timetable, Spin The Wheel)
 function switchView(viewName) {
-  const views = ['schedule', 'daily-timetable', 'timer', 'build', 'rewards', 'timetable', 'wheel'];
+  const views = ['schedule', 'timer', 'build', 'rewards', 'timetable', 'wheel'];
   let scrollToHomeworks = false;
   if (viewName === 'assignments') {
     viewName = 'timer';
     scrollToHomeworks = true;
+  }
+  if (viewName === 'daily-timetable') {
+    viewName = 'build';
   }
   if (viewName === 'myday') {
     viewName = 'schedule';
@@ -3352,12 +4785,6 @@ function switchView(viewName) {
   if (viewName === 'timetable') {
     renderTimetable();
     updateTimetableReminderUI();
-    window.scrollTo({ top: 0, behavior: 'smooth' });
-  }
-
-  if (viewName === 'daily-timetable') {
-    renderDailyTimetable();
-    updateDailyTimetableReminderUI();
     window.scrollTo({ top: 0, behavior: 'smooth' });
   }
 
@@ -3403,7 +4830,7 @@ function switchView(viewName) {
     }
   } else if (viewName === 'build') {
     window.scrollTo({ top: 0, behavior: 'smooth' });
-    renderDailyHabits();
+    renderBuildSection();
     renderBuildTodos();
     renderChallenges();
   } else if (viewName === 'rewards') {
@@ -3414,6 +4841,7 @@ function switchView(viewName) {
     renderFocusAnalytics(AppState.analytics.activeTab);
   } else if (viewName === 'schedule') {
     window.scrollTo({ top: 0, behavior: 'smooth' });
+    updateGreeting();
     renderSchedule();
     renderMyDayPendingHomeworks();
     renderBagChecklist();
@@ -4100,6 +5528,10 @@ function toggleAssignmentCompleted(assignmentId) {
     if (AppState.weeklyTracking?.weeklyHomeworksCompleted > 0) {
       AppState.weeklyTracking.weeklyHomeworksCompleted--;
     }
+    const todayStr = getTodayDateString();
+    if (AppState.weeklyTracking?.dailyTasksCompleted?.[todayStr] > 0) {
+      AppState.weeklyTracking.dailyTasksCompleted[todayStr]--;
+    }
     SoundSystem.playPop();
     showToast(`Marked "${asg.title}" as to-do (-${rewardToDeduct} Coins)`, 'undo');
   } else {
@@ -4110,6 +5542,9 @@ function toggleAssignmentCompleted(assignmentId) {
     addCoins(reward, 'Homework completed');
     if (!AppState.weeklyTracking) AppState.weeklyTracking = {};
     AppState.weeklyTracking.weeklyHomeworksCompleted = (AppState.weeklyTracking.weeklyHomeworksCompleted || 0) + 1;
+    const todayStr = getTodayDateString();
+    if (!AppState.weeklyTracking.dailyTasksCompleted) AppState.weeklyTracking.dailyTasksCompleted = {};
+    AppState.weeklyTracking.dailyTasksCompleted[todayStr] = (AppState.weeklyTracking.dailyTasksCompleted[todayStr] || 0) + 1;
     triggerConfetti();
     SoundSystem.playSuccessChime();
     showToast(`🎉 "${asg.title}" completed! Guaranteed +${reward} Coins earned!`, 'check_circle');
@@ -4117,6 +5552,7 @@ function toggleAssignmentCompleted(assignmentId) {
   persistState();
   renderAssignments();
   renderMyDayPendingHomeworks();
+  updateMyDayWorkloadBadge();
   syncFocusTimerChecklist();
   updateHardToGetSwagUI();
 }
@@ -4429,20 +5865,16 @@ function syncFocusTimerChecklist() {
 }
 
 // Focus Inspiration Text & Final Stretch Super Encouragement Banks
-const FocusInspirations = [
-  "Small, steady steps today create monumental victories tomorrow.",
-  "Focus is not about doing more; it is about honoring this single moment.",
-  "You don't have to be extreme, just consistent. You are doing great!",
-  "Deep breath in, calm mind on. One task at a time.",
-  "Progress over perfection every single day.",
-  "You are capable of far more than you realize. Keep this gentle pace!"
-];
+function getRandomFocusInspiration() {
+  return getMotivationalLine('any');
+}
 
 const FinalStretchQuotes = [
-  "⚡ ALMOST DONE! You're in the final stretch, keep going!",
-  "🔥 90% CONQUERED! Just a few minutes left—finish strong!",
-  "🌟 SO CLOSE TO VICTORY! Keep pushing, you're almost at the summit!",
-  "🚀 FINAL STRETCH POWER! Stand tall and bring it home!"
+  "⚡ ALMOST DONE! Stand unshaken—you're in the final stretch! — Arthur Morgan",
+  "🔥 90% CONQUERED! Maximum effort right through the finish line! — Deadpool",
+  "🌟 SO CLOSE TO VICTORY! I can do this all day! — Captain America",
+  "🚀 FINAL STRETCH POWER! Boredom is the real enemy, chuck—finish strong! — Jinx",
+  "🎬 It's just a leap of faith—bring this block home! — Miles Morales"
 ];
 
 function setTimerDuration(minutes) {
@@ -4453,11 +5885,11 @@ function setTimerDuration(minutes) {
   AppState.timer.secondsRemaining = minutes * 60;
   updateTimerDisplay();
   
-  // Set fresh inspirational quote above timer
+  // Set fresh inspirational quote above timer from the 500-quote bank
   const inspirationEl = document.getElementById('timer-inspiration-text');
   const inspirationBox = document.getElementById('timer-inspiration-container');
   if (inspirationEl) {
-    inspirationEl.textContent = `"${FocusInspirations[Math.floor(Math.random() * FocusInspirations.length)]}"`;
+    inspirationEl.textContent = `"${getRandomFocusInspiration()}"`;
   }
   if (inspirationBox) {
     inspirationBox.className = 'inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-surface-container-low border border-hairline-border text-center shadow-xs transition-all duration-300';
@@ -4535,19 +5967,30 @@ function toggleTimer() {
     }
     updateTimerDisplay();
     if (speechText) {
-      speechText.textContent = MascotDialogues.running[Math.floor(Math.random() * MascotDialogues.running.length)];
+      speechText.textContent = `"${getMotivationalLine('companion')}"`;
     }
     SoundSystem.playPop(580);
   }
 }
 
 // Focus Timer Tick: Progress Notifications at 25%, 50%, 90%, 100%
-// Coins instead of swags: durationMinutes x 10 coins (e.g. 25m = 250 coins)
-// Hard-to-get Daily Swag: > 3 hours study marathon in 1 day
+// Coins awarded: durationMinutes x 10 coins (e.g. 25m = 250 coins) -> spend in Sticker Coin Shop!
 function timerTick() {
   if (AppState.timer.secondsRemaining > 0) {
     AppState.timer.secondsRemaining--;
     AppState.timer.sessionSecondsElapsed++;
+
+    // Track per-day live study seconds locally for Sunday Weekly Analytics
+    const todayStr = getTodayDateString();
+    if (!AppState.weeklyTracking) AppState.weeklyTracking = {};
+    if (!AppState.weeklyTracking.dailyStudySeconds) AppState.weeklyTracking.dailyStudySeconds = {};
+    AppState.weeklyTracking.dailyStudySeconds[todayStr] = (AppState.weeklyTracking.dailyStudySeconds[todayStr] || 0) + 1;
+
+    // Refresh inspiration quote every 5 minutes of active focus
+    if (AppState.timer.sessionSecondsElapsed > 0 && AppState.timer.sessionSecondsElapsed % 300 === 0) {
+      const inspirationEl = document.getElementById('timer-inspiration-text');
+      if (inspirationEl) inspirationEl.textContent = `"${getRandomFocusInspiration()}"`;
+    }
     
     // Log focus time live to analytics
     logFocusTimeToAnalytics(1);
@@ -4578,7 +6021,7 @@ function timerTick() {
     if (percentDone >= 50 && !AppState.timer.notifiedMilestones['50']) {
       AppState.timer.notifiedMilestones['50'] = true;
       const speechText = document.getElementById('mascot-speech-text');
-      if (speechText) speechText.textContent = "Halfway milestone achieved! Keep steady, your break is close.";
+      if (speechText) speechText.textContent = `"Halfway there! ${getMotivationalLine('any')}"`;
       ReminderEngine.sendNotification(
         '⚡ Halfway There (50%)!',
         `Outstanding focus! You are 50% through "${hwTitle}".`,
@@ -4637,29 +6080,9 @@ function timerTick() {
     if (!AppState.weeklyTracking) AppState.weeklyTracking = {};
     AppState.weeklyTracking.weeklySessionsCompleted = (AppState.weeklyTracking.weeklySessionsCompleted || 0) + 1;
 
-    // Track daily study seconds for the 3-Hour Marathon Swag
-    const todayStr = new Date().toISOString().split('T')[0];
-    if (!AppState.weeklyTracking.dailyStudySeconds) AppState.weeklyTracking.dailyStudySeconds = {};
-    AppState.weeklyTracking.dailyStudySeconds[todayStr] = (AppState.weeklyTracking.dailyStudySeconds[todayStr] || 0) + (durationMinutes * 60);
-
-    // Deep surge check: 60m+ single session
-    if (durationMinutes >= 60) {
-      if (!AppState.weeklyTracking.awardedWeeklySwags) AppState.weeklyTracking.awardedWeeklySwags = {};
-      const currentWeek = Math.floor(Date.now() / (7 * 24 * 3600 * 1000));
-      if (!AppState.weeklyTracking.awardedWeeklySwags[`deepsurge-${currentWeek}`]) {
-        AppState.weeklyTracking.awardedWeeklySwags[`deepsurge-${currentWeek}`] = true;
-        awardRandomSticker('Deep Surge Marathon (60m+ Single Session)');
-      }
-    }
-
-    // Check if 3 hours (> 10,800 seconds) achieved today -> Awarded on the day!
-    if (AppState.weeklyTracking.dailyStudySeconds[todayStr] >= 10800) {
-      if (!AppState.weeklyTracking.daily3hAwardedDates) AppState.weeklyTracking.daily3hAwardedDates = {};
-      if (!AppState.weeklyTracking.daily3hAwardedDates[todayStr]) {
-        AppState.weeklyTracking.daily3hAwardedDates[todayStr] = true;
-        awardRandomSticker('3h+ Study Marathon in 1 Day');
-      }
-    }
+    const todayStr = getTodayDateString();
+    if (!AppState.weeklyTracking.dailyFocusSessions) AppState.weeklyTracking.dailyFocusSessions = {};
+    AppState.weeklyTracking.dailyFocusSessions[todayStr] = (AppState.weeklyTracking.dailyFocusSessions[todayStr] || 0) + 1;
 
     persistState();
     SoundSystem.playFanfare();
@@ -4669,7 +6092,7 @@ function timerTick() {
     const hwTitle = currentAsg ? currentAsg.title : 'Study Goal';
     const speechEl = document.getElementById('mascot-speech-text');
     if (speechEl) {
-      speechEl.textContent = `VICTORY! You conquered the full ${durationMinutes}m focus block for "${hwTitle}"! +${earnedCoins} Coins earned!`;
+      speechEl.textContent = `VICTORY! You conquered the full ${durationMinutes}m focus block for "${hwTitle}"! +${earnedCoins} Coins earned for the Sticker Shop!`;
     }
     showToast(`🏆 100% Complete! +${earnedCoins} Study Coins earned! (${durationMinutes}m x 10)`, 'celebration');
 
@@ -4790,7 +6213,7 @@ function applyTimerResetDirect() {
   const inspirationEl = document.getElementById('timer-inspiration-text');
   const inspirationBox = document.getElementById('timer-inspiration-container');
   if (inspirationEl) {
-    inspirationEl.textContent = `"${FocusInspirations[Math.floor(Math.random() * FocusInspirations.length)]}"`;
+    inspirationEl.textContent = `"${getRandomFocusInspiration()}"`;
   }
   if (inspirationBox) {
     inspirationBox.className = 'inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-surface-container-low border border-hairline-border text-center shadow-xs transition-all duration-300';
@@ -5041,63 +6464,141 @@ function renderFocusAnalytics(tab = 'fully') {
     `;
 
   } else if (tab === 'weekly') {
-    // 4. Weekly Comparison
-    const weeks = AppState.analytics.weekly;
-    const maxHrs = Math.max(...weeks.map(w => w.hours), 20);
+    // 4. Weekly Check-Ins Archive & Comparison (Captured every Sunday on Going to Sleep)
+    const savedReports = Array.isArray(AppState.weeklyReports) ? AppState.weeklyReports : [];
+    const liveCurrentWeek = buildWeeklyReportSnapshot(getTodayDateString());
+    const allWeeks = [liveCurrentWeek].concat(savedReports.filter(r => r.id !== liveCurrentWeek.id));
+
+    const selectedId = AppState.selectedWeeklyReportId && allWeeks.some(w => w.id === AppState.selectedWeeklyReportId)
+      ? AppState.selectedWeeklyReportId
+      : (savedReports[0]?.id || liveCurrentWeek.id);
+    const activeWeek = allWeeks.find(w => w.id === selectedId) || liveCurrentWeek;
+    const isLivePreview = !savedReports.some(r => r.id === activeWeek.id);
+
+    const chartWeeks = allWeeks.slice(0, 6).reverse();
+    const maxStudyHrs = Math.max(...chartWeeks.map(w => (w.totalStudySeconds || 0) / 3600), 10);
+
+    // Comparison against previous saved week if available
+    const activeIdx = allWeeks.findIndex(w => w.id === activeWeek.id);
+    const prevWeek = activeIdx >= 0 && activeIdx + 1 < allWeeks.length ? allWeeks[activeIdx + 1] : null;
+    let compareBanner = '';
+    if (prevWeek) {
+      const sleepDelta = (activeWeek.avgSleepMinutes || 0) - (prevWeek.avgSleepMinutes || 0);
+      const studyDeltaHrs = (((activeWeek.totalStudySeconds || 0) - (prevWeek.totalStudySeconds || 0)) / 3600).toFixed(1);
+      const habitDelta = (activeWeek.habitCompletionRate || 0) - (prevWeek.habitCompletionRate || 0);
+      compareBanner = `
+        <div class="p-3 rounded-xl bg-surface-container-low border border-hairline-border flex flex-wrap items-center justify-between gap-2 text-xs">
+          <span class="font-bold text-on-surface">📈 vs Previous Week (${escapeHtml(prevWeek.label)}):</span>
+          <div class="flex flex-wrap items-center gap-3 font-extrabold">
+            <span class="${sleepDelta >= 0 ? 'text-emerald-700' : 'text-amber-700'}">😴 ${sleepDelta >= 0 ? '+' : ''}${formatDurationMinutes(Math.abs(sleepDelta))} ${sleepDelta < 0 ? 'less' : 'more'} sleep/night</span>
+            <span class="${Number(studyDeltaHrs) >= 0 ? 'text-emerald-700' : 'text-amber-700'}">⏱️ ${Number(studyDeltaHrs) >= 0 ? '+' : ''}${studyDeltaHrs}h study</span>
+            <span class="${habitDelta >= 0 ? 'text-emerald-700' : 'text-amber-700'}">✅ ${habitDelta >= 0 ? '+' : ''}${habitDelta}% habits</span>
+          </div>
+        </div>
+      `;
+    }
 
     container.innerHTML = `
-      <div class="flex flex-col gap-4">
-        <div class="flex items-center justify-between">
+      <div class="flex flex-col gap-5">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
           <div>
-            <h4 class="font-headline-sm text-on-surface font-bold">Weekly Study Comparison</h4>
-            <p class="font-body-sm text-on-surface-variant">Focus volume compared week-over-week.</p>
+            <h4 class="font-headline-sm text-on-surface font-bold">Sunday Weekly Check-Ins &amp; Comparisons</h4>
+            <p class="font-body-sm text-on-surface-variant">Saved automatically every Sunday when you press <strong>Going to Sleep</strong> in Build Yourself.</p>
           </div>
-          <span class="pill-badge pill-badge-yellow font-bold text-xs">+18% Focus Surge</span>
+          <span class="pill-badge pill-badge-blue font-bold text-xs">${savedReports.length} Saved Sunday Reports</span>
         </div>
 
-        <div class="chart-bars-wrapper">
-          ${weeks.map((w, idx) => {
-            const heightPct = Math.round((w.hours / maxHrs) * 100);
-            const isThisWeek = idx === weeks.length - 1;
+        <!-- Week Selector Pills -->
+        <div class="flex flex-wrap items-center gap-2">
+          ${allWeeks.slice(0, 8).map(w => {
+            const isSaved = savedReports.some(r => r.id === w.id);
+            const active = w.id === activeWeek.id;
             return `
-              <div class="chart-bar-col">
-                <span class="chart-bar-val">${w.hours}h</span>
-                <div class="chart-bar-pillar ${isThisWeek ? 'is-today' : ''}" style="height: ${heightPct}%;" title="${w.week}: ${w.hours} hours"></div>
-                <span class="chart-bar-label ${isThisWeek ? 'text-primary font-bold' : ''}">${w.week}</span>
-              </div>
+              <button type="button" onclick="selectAnalyticsWeeklyReport('${w.id}')" class="px-3 py-1.5 rounded-full text-xs font-bold border transition-all cursor-pointer ${active ? 'bg-primary text-white border-primary shadow-sm' : 'bg-surface-container-lowest text-on-surface border-hairline-border hover:bg-surface-container'}">
+                ${isSaved ? '📊' : '⚡'} ${escapeHtml(w.label)}${!isSaved ? ' (Live)' : ''}
+              </button>
             `;
           }).join('')}
         </div>
 
-        <div class="p-3 rounded-xl bg-surface-container-low border border-hairline-border flex items-center justify-between">
-          <span class="font-body-sm text-on-surface">Average weekly study output: <strong>15.8 hours</strong></span>
-          <span class="pill-badge pill-badge-coral font-bold text-xs">Consistent Rhythm</span>
+        ${compareBanner}
+
+        <!-- Selected Week Full Replay Card -->
+        <div class="p-4 rounded-2xl bg-surface-container-lowest border border-hairline-border space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <span class="text-[11px] font-extrabold uppercase tracking-wider text-primary">${isLivePreview ? '⚡ Live Current Week So Far' : '📊 Saved Sunday Report'}</span>
+              <h5 class="font-headline-sm font-extrabold text-on-surface">${escapeHtml(activeWeek.label)}</h5>
+            </div>
+            <span class="pill-badge pill-badge-yellow text-xs font-bold">${activeWeek.habitCompletionRate}% Habit Consistency</span>
+          </div>
+          ${renderWeeklyReportHTML(activeWeek)}
+        </div>
+
+        <!-- Multi-Week Study & Habit Comparison Bars -->
+        <div class="p-4 rounded-2xl bg-surface-container-low border border-hairline-border">
+          <div class="flex items-center justify-between mb-3">
+            <span class="font-headline-sm text-sm font-bold text-on-surface">Week-by-Week Trend (Study Hours &amp; Habit %)</span>
+            <span class="text-[11px] text-secondary font-semibold">Click any week pill above to inspect</span>
+          </div>
+          <div class="chart-bars-wrapper">
+            ${chartWeeks.map(w => {
+              const hrs = Number(((w.totalStudySeconds || 0) / 3600).toFixed(1));
+              const heightPct = Math.round((hrs / maxStudyHrs) * 100);
+              const isSelected = w.id === activeWeek.id;
+              const shortLbl = w.weekStart ? w.weekStart.slice(5) : w.label;
+              return `
+                <div class="chart-bar-col cursor-pointer" onclick="selectAnalyticsWeeklyReport('${w.id}')" title="${escapeHtml(w.label)}: ${hrs}h study • ${w.habitCompletionRate}% habits • ${w.avgSleepMinutes ? formatDurationMinutes(w.avgSleepMinutes) : 'no sleep'} avg">
+                  <span class="chart-bar-val">${hrs}h / ${w.habitCompletionRate}%</span>
+                  <div class="chart-bar-pillar ${isSelected ? 'is-today' : 'is-primary'}" style="height: ${Math.max(heightPct, 12)}%;"></div>
+                  <span class="chart-bar-label ${isSelected ? 'text-primary font-bold' : ''}">${escapeHtml(shortLbl)}</span>
+                </div>
+              `;
+            }).join('')}
+          </div>
         </div>
       </div>
     `;
 
   } else if (tab === 'monthly') {
-    // 5. Monthly History
-    const months = AppState.analytics.monthly;
+    // 5. Real Monthly History (Aggregated from dailyStudySeconds & Sunday reports)
+    const monthTotals = {};
+    const dailyMap = AppState.weeklyTracking?.dailyStudySeconds || {};
+    Object.entries(dailyMap).forEach(([dateStr, secs]) => {
+      if (!dateStr || dateStr.length < 7) return;
+      const ym = dateStr.slice(0, 7);
+      monthTotals[ym] = (monthTotals[ym] || 0) + (Number(secs) || 0);
+    });
+
+    const curYM = getTodayDateString().slice(0, 7);
+    if (!monthTotals[curYM]) monthTotals[curYM] = 0;
+
+    const monthEntries = Object.keys(monthTotals).sort().reverse().slice(0, 6).map(ym => {
+      const [y, m] = ym.split('-').map(Number);
+      const dt = new Date(y, (m || 1) - 1, 1);
+      const label = dt.toLocaleDateString(undefined, { month: 'long', year: 'numeric' });
+      const hours = Number((monthTotals[ym] / 3600).toFixed(1));
+      return { ym, label, hours };
+    });
     const targetMonthHrs = 75;
 
     container.innerHTML = `
       <div class="flex flex-col gap-4">
         <div class="flex items-center justify-between">
           <div>
-            <h4 class="font-headline-sm text-on-surface font-bold">Monthly Semester Arc</h4>
-            <p class="font-body-sm text-on-surface-variant">Accumulated focus hours per month (Target: 75 hrs/month).</p>
+            <h4 class="font-headline-sm text-on-surface font-bold">Monthly Study Arc</h4>
+            <p class="font-body-sm text-on-surface-variant">Real accumulated focus hours per calendar month (Target: 75 hrs/month).</p>
           </div>
-          <span class="pill-badge pill-badge-blue font-bold text-xs">Semester Fall 2026</span>
+          <span class="pill-badge pill-badge-blue font-bold text-xs">${monthEntries.length} Active Month(s)</span>
         </div>
 
         <div class="flex flex-col gap-3">
-          ${months.map(m => {
+          ${monthEntries.map(m => {
             const pct = Math.min(Math.round((m.hours / targetMonthHrs) * 100), 100);
             return `
               <div class="p-3.5 rounded-2xl bg-surface-container-lowest border border-hairline-border flex flex-col gap-2">
                 <div class="flex items-center justify-between font-label-md">
-                  <span class="font-bold text-on-surface text-base">${m.month} 2026</span>
+                  <span class="font-bold text-on-surface text-base">${escapeHtml(m.label)}</span>
                   <span class="text-primary font-bold">${m.hours} hrs <span class="text-secondary font-normal">/ 75 hrs goal (${pct}%)</span></span>
                 </div>
                 <div class="analytics-bar-bg">
@@ -5112,9 +6613,15 @@ function renderFocusAnalytics(tab = 'fully') {
   }
 }
 
+function selectAnalyticsWeeklyReport(reportId) {
+  AppState.selectedWeeklyReportId = reportId;
+  renderFocusAnalytics('weekly');
+  SoundSystem.playPop();
+}
+
 function claimEarlyCoins() {
   const claimBtn = document.getElementById('claim-coins-btn');
-  AppState.user.coins += 50;
+  addCoins(50, 'Early study bonus');
   persistState();
   if (claimBtn) {
     claimBtn.innerHTML = `<span class="material-symbols-outlined text-[20px]">stars</span><span>+50 Coins Added!</span>`;
@@ -5123,11 +6630,7 @@ function claimEarlyCoins() {
   }
   SoundSystem.playSuccessChime();
   triggerConfetti();
-
-  // Award Digital Sticker Swag!
-  awardFocusSticker();
-
-  showToast('🪙 +50 Campus Coins credited to your study jar! High five!', 'stars');
+  showToast('🪙 +50 Study Coins added! Spend them in the Sticker Coin Shop!', 'stars');
 }
 
 // Box Breathing Visual Modal
@@ -5639,20 +7142,34 @@ function savePeriodTime(e) {
 }
 
 // ==========================================================================
-// Digital Sticker Swags Logic
-// ==========================================================================
-// ==========================================================================
-// 50 Digital Reward Stickers (RDR2, Arcane, Marvel) & Hard-to-Get Swag Logic
+// 50 Character Stickers Coin Shop (Priced by Character Fame)
 // ==========================================================================
 
-function filterStickersGrid(filter) {
-  renderStickers(filter);
+let activeStickerFilter = 'all';
+let currentViewingStickerId = null;
+
+function setStickerSortOrder(order) {
+  AppState.stickerSortOrder = order || 'default';
+  renderStickers(activeStickerFilter);
+  SoundSystem.playPop();
 }
 
-function renderStickers(filter = 'all') {
+function filterStickersGrid(filter) {
+  activeStickerFilter = filter || 'all';
+  renderStickers(activeStickerFilter);
+}
+
+function renderStickers(filter = activeStickerFilter || 'all') {
+  activeStickerFilter = filter;
   const container = document.getElementById('stickers-display-grid');
   const unlockedCountEl = document.getElementById('stickers-unlocked-count');
+  const shopBalanceEl = document.getElementById('rewards-shop-coins-balance');
+  const sortSelect = document.getElementById('sticker-sort-select');
   if (!container) return;
+
+  const userCoins = Number(AppState.user?.coins || 0);
+  if (shopBalanceEl) shopBalanceEl.textContent = `${userCoins.toLocaleString()} Coins`;
+  if (sortSelect && AppState.stickerSortOrder) sortSelect.value = AppState.stickerSortOrder;
 
   document.querySelectorAll('.sticker-filter-btn').forEach(btn => {
     if (btn.getAttribute('onclick')?.includes(`'${filter}'`)) {
@@ -5666,10 +7183,10 @@ function renderStickers(filter = 'all') {
   const unlocked = (AppState.stickers || []).filter(s => s.unlocked).length;
 
   if (unlockedCountEl) {
-    unlockedCountEl.textContent = `${unlocked} of ${total} Swags Unlocked`;
+    unlockedCountEl.textContent = `${unlocked} of ${total} Owned`;
   }
 
-  const filtered = (AppState.stickers || []).filter(stk => {
+  let filtered = (AppState.stickers || []).filter(stk => {
     if (filter === 'all') return true;
     if (filter === 'unlocked') return stk.unlocked;
     if (filter.toLowerCase() === 'gaming') {
@@ -5678,10 +7195,20 @@ function renderStickers(filter = 'all') {
     return stk.universe && stk.universe.toLowerCase() === filter.toLowerCase();
   });
 
+  const sortOrder = AppState.stickerSortOrder || 'default';
+  if (sortOrder === 'price-asc') {
+    filtered = filtered.slice().sort((a, b) => getStickerPrice(a) - getStickerPrice(b));
+  } else if (sortOrder === 'price-desc') {
+    filtered = filtered.slice().sort((a, b) => getStickerPrice(b) - getStickerPrice(a));
+  } else if (sortOrder === 'affordable') {
+    filtered = filtered.filter(stk => !stk.unlocked && userCoins >= getStickerPrice(stk))
+      .sort((a, b) => getStickerPrice(b) - getStickerPrice(a));
+  }
+
   if (filtered.length === 0) {
     container.innerHTML = `
       <div class="col-span-full p-8 text-center neo-card text-on-surface-variant">
-        <p class="font-body-md font-bold">No stickers match this filter yet.</p>
+        <p class="font-body-md font-bold">${sortOrder === 'affordable' ? 'Keep earning Study Coins to afford your next character sticker!' : 'No stickers match this filter yet.'}</p>
       </div>
     `;
     return;
@@ -5689,21 +7216,31 @@ function renderStickers(filter = 'all') {
 
   container.innerHTML = filtered.map(stk => {
     const isUnlocked = stk.unlocked;
+    const isEquipped = AppState.equippedStickerId === stk.id;
+    const price = getStickerPrice(stk);
+    const fameTier = getStickerFameTier(stk);
+    const canAfford = !isUnlocked && userCoins >= price;
     const universeSlug = (stk.universe || 'Arcane').toLowerCase().replace(/\s+/g, '-');
     const isImage = stk.image && (stk.image.includes('/') || stk.image.includes('.'));
 
     return `
-      <div class="sticker-card ${isUnlocked ? 'unlocked' : 'locked'}" onclick="showStickerDetailsModal('${stk.id}')" title="Click to view ${escapeHtml(stk.name)} quote and badge">
+      <div class="sticker-card ${isUnlocked ? 'unlocked' : `locked ${canAfford ? 'affordable' : ''}`}" onclick="showStickerDetailsModal('${stk.id}')" title="${isUnlocked ? `Owned • ${stk.name}` : `Buy ${stk.name} for ${price} Coins`}">
         <div class="sticker-icon-disc">
           ${isImage ? `<img src="${stk.image}" loading="lazy" decoding="async" alt="${escapeHtml(stk.name)}" class="w-full h-full object-cover"/>` : `<span>${stk.emoji || '⭐'}</span>`}
         </div>
         <div class="sticker-universe-pill ${universeSlug}">${escapeHtml(stk.universe || 'Swag')}</div>
         <div class="sticker-quote-banner">${escapeHtml(stk.phrase || stk.quote || 'SUPERB!')}</div>
         <div class="sticker-name">${escapeHtml(stk.name)}</div>
-        <div class="sticker-tier">${isUnlocked ? (stk.tier || 'Swag Unlocked') : '🔒 Locked'}</div>
-        <span class="pill-badge ${isUnlocked ? 'pill-badge-coral' : 'pill-badge-gray'} text-[9px] mt-1 font-bold">
-          ${isUnlocked ? 'Equipped Badge' : 'Hard-to-Get Swag'}
-        </span>
+        <div class="sticker-tier">${escapeHtml(fameTier)}</div>
+        ${isUnlocked ? `
+          <span class="pill-badge ${isEquipped ? 'pill-badge-coral' : 'pill-badge-yellow'} text-[9px] mt-1 font-bold">
+            ${isEquipped ? '🎖️ Pinned Badge' : '✨ Owned'}
+          </span>
+        ` : `
+          <span class="sticker-price-badge ${canAfford ? 'can-buy' : 'need-more'}">
+            🪙 ${price.toLocaleString()}
+          </span>
+        `}
       </div>
     `;
   }).join('');
@@ -5712,6 +7249,7 @@ function renderStickers(filter = 'all') {
 function showStickerDetailsModal(stickerId) {
   const stk = (AppState.stickers || []).find(s => s.id === stickerId);
   if (!stk) return;
+  currentViewingStickerId = stickerId;
   const modal = document.getElementById('sticker-details-modal');
   if (!modal) return;
 
@@ -5721,7 +7259,14 @@ function showStickerDetailsModal(stickerId) {
   const nameEl = document.getElementById('stk-detail-name');
   const descEl = document.getElementById('stk-detail-desc');
   const tierEl = document.getElementById('stk-detail-tier');
+  const pricePillEl = document.getElementById('stk-detail-price-pill');
   const statusEl = document.getElementById('stk-detail-status');
+  const primaryBtn = document.getElementById('stk-detail-primary-btn');
+
+  const price = getStickerPrice(stk);
+  const fameTier = getStickerFameTier(stk);
+  const userCoins = Number(AppState.user?.coins || 0);
+  const canAfford = userCoins >= price;
 
   const isImage = stk.image && (stk.image.includes('/') || stk.image.includes('.'));
   if (discEl) {
@@ -5732,20 +7277,72 @@ function showStickerDetailsModal(stickerId) {
     const universeSlug = (stk.universe || 'arcane').toLowerCase().replace(/\s+/g, '-');
     uniEl.className = `sticker-universe-pill ${universeSlug} mb-1`;
   }
-  if (quoteEl) {
-    quoteEl.textContent = stk.phrase || 'SUPERB!';
-  }
+  if (quoteEl) quoteEl.textContent = stk.phrase || 'SUPERB!';
   if (nameEl) nameEl.textContent = stk.name;
   if (descEl) {
     descEl.innerHTML = `<span class="font-bold text-primary block mb-1.5 text-sm italic">"${escapeHtml(stk.quote || '')}"</span><span>${escapeHtml(stk.desc || '')}</span>`;
   }
-  if (tierEl) tierEl.textContent = stk.tier || 'Cartoon Swag';
-  if (statusEl) {
-    statusEl.textContent = stk.unlocked ? '✨ Unlocked & Active Swag (Pinned to your shelf)' : '🔒 Locked (Earned only via weekly hard-to-get achievements or 3h+ daily marathon)';
+  if (tierEl) tierEl.textContent = `${fameTier} • ${stk.tier || 'Swag'}`;
+  if (pricePillEl) pricePillEl.textContent = `🪙 ${price.toLocaleString()} Coins`;
+
+  if (stk.unlocked) {
+    const isEquipped = AppState.equippedStickerId === stk.id;
+    if (statusEl) {
+      statusEl.textContent = isEquipped
+        ? '🎖️ Owned & Pinned to your profile!'
+        : '✨ Owned! You can pin this character to your profile badge.';
+    }
+    if (primaryBtn) {
+      primaryBtn.disabled = false;
+      primaryBtn.className = 'btn-pill btn-primary flex-1';
+      primaryBtn.textContent = isEquipped ? 'Pinned ✓' : 'Pin to Profile 🎖️';
+      primaryBtn.setAttribute('onclick', 'equipStickerBadge()');
+    }
+  } else {
+    if (statusEl) {
+      statusEl.textContent = canAfford
+        ? `🪙 You have ${userCoins.toLocaleString()} Coins — ready to buy!`
+        : `🔒 Need ${(price - userCoins).toLocaleString()} more Coins (You have ${userCoins.toLocaleString()})`;
+    }
+    if (primaryBtn) {
+      primaryBtn.disabled = !canAfford;
+      primaryBtn.className = canAfford ? 'btn-pill btn-primary flex-1 font-bold' : 'btn-pill btn-soft flex-1 opacity-60 cursor-not-allowed';
+      primaryBtn.textContent = canAfford ? `Buy for 🪙 ${price.toLocaleString()}` : `Need 🪙 ${(price - userCoins).toLocaleString()} more`;
+      primaryBtn.setAttribute('onclick', `buyStickerWithCoins('${stk.id}')`);
+    }
   }
 
   modal.classList.add('open');
   SoundSystem.playPop();
+}
+
+function buyStickerWithCoins(stickerId) {
+  const stk = (AppState.stickers || []).find(s => s.id === stickerId);
+  if (!stk) return;
+  if (stk.unlocked) {
+    showToast(`${stk.name} is already in your collection!`, 'info');
+    return;
+  }
+
+  const price = getStickerPrice(stk);
+  const userCoins = Number(AppState.user?.coins || 0);
+  if (userCoins < price) {
+    SoundSystem.playPop(240);
+    showToast(`Need ${(price - userCoins).toLocaleString()} more Study Coins to buy ${stk.name}!`, 'warning');
+    return;
+  }
+
+  deductCoins(price, `Purchased sticker: ${stk.name}`);
+  stk.unlocked = true;
+  if (!AppState.equippedStickerId) AppState.equippedStickerId = stk.id;
+
+  closeStickerDetailsModal();
+  persistState();
+  renderStickers(activeStickerFilter);
+  renderRewardsStats();
+  SoundSystem.playFanfare();
+  triggerConfetti();
+  showStickerUnlockedCelebration(stk, `Purchased for 🪙 ${price.toLocaleString()} Coins`);
 }
 
 function closeStickerDetailsModal() {
@@ -5760,39 +7357,22 @@ function closeStickerUnlockedModal() {
 
 function equipStickerBadge() {
   if (!requireAuth('equip swags to your profile')) return;
+  if (currentViewingStickerId) {
+    AppState.equippedStickerId = currentViewingStickerId;
+    persistState();
+    renderStickers(activeStickerFilter);
+  }
   closeStickerDetailsModal();
   SoundSystem.playSuccessChime();
-  showToast('🎖️ Cartoon sticker swag pinned to your campus badge!', 'verified');
+  showToast('🎖️ Character sticker pinned to your profile!', 'verified');
 }
 
-// Award a random locked character sticker from the 50 characters (not in order)
-function awardRandomSticker(reason = 'Hard-to-Get Swag Achievement', showCelebration = true) {
-  const locked = (AppState.stickers || []).filter(s => !s.unlocked);
-  if (locked.length === 0) {
-    if (showCelebration) showToast('🌟 Legendary! You have collected all 50 cartoon character swags!', 'stars');
-    return null;
-  }
-
-  const picked = locked[Math.floor(Math.random() * locked.length)];
-  picked.unlocked = true;
-
-  persistState();
-  renderStickers();
-  renderRewardsStats();
-  renderDailyHabits();
-  renderBuildTodos();
-  renderChallenges();
-  updateHardToGetSwagUI();
-
-  if (showCelebration) {
-    SoundSystem.playFanfare();
-    triggerConfetti();
-    showStickerUnlockedCelebration(picked, reason);
-  }
-  return picked;
+// Keep stub for backward compatibility if called externally
+function awardRandomSticker(reason = 'Sticker Shop', showCelebration = false) {
+  return null;
 }
 
-function showStickerUnlockedCelebration(sticker, reason = 'Swag Achievement') {
+function showStickerUnlockedCelebration(sticker, reason = 'Sticker Purchased!') {
   const modal = document.getElementById('sticker-unlocked-modal');
   if (!modal) return;
 
@@ -5816,80 +7396,52 @@ function showStickerUnlockedCelebration(sticker, reason = 'Swag Achievement') {
   }
   if (nameEl) nameEl.textContent = sticker.name;
   if (descEl) {
-    descEl.innerHTML = `<span class="font-bold text-primary block mb-1.5 italic">"${escapeHtml(sticker.quote || '')}"</span><span>${escapeHtml(sticker.desc || '')} (${reason})</span>`;
+    descEl.innerHTML = `<span class="font-bold text-primary block mb-1.5 italic">"${escapeHtml(sticker.quote || '')}"</span><span>${escapeHtml(sticker.desc || '')} (${escapeHtml(reason)})</span>`;
   }
 
   modal.classList.add('open');
-  showToast(`✨ NEW CARTOON SWAG UNLOCKED: ${sticker.name} (${sticker.quote})!`, 'stars');
+  showToast(`✨ NEW STICKER UNLOCKED: ${sticker.name}!`, 'stars');
 }
 
-// Check the 6 Hard-to-Get Weekly Swags (Updates UI without unwanted popup on startup)
+// Weekly Coin Bonus Tracker (Awards Coins for 7-Day Streak; stickers are bought in Shop!)
 function checkWeeklySwagAchievements(triggerCelebration = false) {
   if (!AppState.weeklyTracking) AppState.weeklyTracking = {};
   const currentWeek = Math.floor(Date.now() / (7 * 24 * 3600 * 1000));
   if (!AppState.weeklyTracking.awardedWeeklySwags) AppState.weeklyTracking.awardedWeeklySwags = {};
   const awarded = AppState.weeklyTracking.awardedWeeklySwags;
 
-  // 1. Full 7-Day Unbroken Streak
   const streakQualified = (AppState.user?.streakDays || 0) >= 7;
-  if (streakQualified && !awarded[`streak-${currentWeek}`]) {
-    awarded[`streak-${currentWeek}`] = true;
-    awardRandomSticker('Full 7-Day Unbroken Study Streak', triggerCelebration);
-    // Also award 250 coins for maintaining weekly streak
-    if (!awarded[`streak-coins-${currentWeek}`]) {
-      awarded[`streak-coins-${currentWeek}`] = true;
-      addCoins(250, '7-Day Weekly Streak Maintained');
-    }
-  }
-
-  // 4. Weekly Homework Terminator (>= 5 tasks completed)
-  const hwQualified = (AppState.weeklyTracking.weeklyHomeworksCompleted || 0) >= 5;
-  if (hwQualified && !awarded[`hw-${currentWeek}`]) {
-    awarded[`hw-${currentWeek}`] = true;
-    awardRandomSticker('Weekly Homework Terminator (5+ tasks completed)', triggerCelebration);
-  }
-
-  // 5. Weekly Focus Master (>= 10 focus sessions)
-  const focusQualified = (AppState.weeklyTracking.weeklySessionsCompleted || 0) >= 10;
-  if (focusQualified && !awarded[`focus-${currentWeek}`]) {
-    awarded[`focus-${currentWeek}`] = true;
-    awardRandomSticker('Weekly Focus Master (10+ focus blocks conquered)', triggerCelebration);
+  if (streakQualified && !awarded[`streak-coins-${currentWeek}`]) {
+    awarded[`streak-coins-${currentWeek}`] = true;
+    addCoins(250, '7-Day Weekly Streak Bonus');
   }
 
   updateHardToGetSwagUI();
 }
 
 function updateHardToGetSwagUI() {
-  const currentWeek = Math.floor(Date.now() / (7 * 24 * 3600 * 1000));
-  const awarded = AppState.weeklyTracking?.awardedWeeklySwags || {};
-
-  const streakEl = document.getElementById('swag-streak-status');
-  const marathonEl = document.getElementById('swag-marathon-status');
-  const hwEl = document.getElementById('swag-hw-status');
-  const focusEl = document.getElementById('swag-focus-status');
-  const surgeEl = document.getElementById('swag-deepsurge-status');
+  const streakEl = document.getElementById('swag-progress-streak');
+  const marathonEl = document.getElementById('swag-progress-marathon');
+  const hwEl = document.getElementById('swag-progress-hw');
+  const sessionsEl = document.getElementById('swag-progress-sessions');
 
   if (streakEl) {
-    const isUnlocked = !!awarded[`streak-${currentWeek}`];
-    streakEl.textContent = isUnlocked ? 'Unlocked (7 Days Achieved)' : `${AppState.user?.streakDays || 0}/7 Days Active`;
+    streakEl.textContent = `Status: ${AppState.user?.streakDays || 0} / 7 Days Active`;
   }
   if (marathonEl) {
-    const todayStr = new Date().toISOString().split('T')[0];
+    const todayStr = getTodayDateString();
     const todaySeconds = AppState.weeklyTracking?.dailyStudySeconds?.[todayStr] || 0;
-    const isUnlocked = !!AppState.weeklyTracking?.daily3hAwardedDates?.[todayStr];
     const hrs = (todaySeconds / 3600).toFixed(1);
-    marathonEl.textContent = isUnlocked ? 'Unlocked Today! 🎉' : `${hrs}/3.0h Studied Today`;
+    marathonEl.textContent = `Today: ${hrs}h studied (+${Math.floor(todaySeconds / 60) * 10} coins)`;
   }
   if (hwEl) {
-    const isUnlocked = !!awarded[`hw-${currentWeek}`];
-    hwEl.textContent = isUnlocked ? 'Unlocked (5+ Tasks Done)' : `${AppState.weeklyTracking?.weeklyHomeworksCompleted || 0}/5 Tasks`;
+    const todayStr = getTodayDateString();
+    const habits = getTimedHabitsForDate(todayStr);
+    const done = habits.filter(h => h.completed).length;
+    hwEl.textContent = `Today: ${done} / ${habits.length} habits checked`;
   }
-  if (focusEl) {
-    const isUnlocked = !!awarded[`focus-${currentWeek}`];
-    focusEl.textContent = isUnlocked ? 'Unlocked (10+ Sessions Done)' : `${AppState.weeklyTracking?.weeklySessionsCompleted || 0}/10 Sessions`;
-  }
-  if (surgeEl) {
-    surgeEl.textContent = 'Ready (Run 60m+ sprint)';
+  if (sessionsEl) {
+    sessionsEl.textContent = `Completed: ${AppState.weeklyTracking?.weeklyHomeworksCompleted || 0} homeworks`;
   }
 }
 
@@ -5897,7 +7449,11 @@ function renderRewardsStats() {
   const totalTimeEl = document.getElementById('rewards-total-time');
   const streakDaysEl = document.getElementById('rewards-streak-days');
   const swagsCountEl = document.getElementById('rewards-swags-count');
+  const shopBalanceEl = document.getElementById('rewards-shop-coins-balance');
 
+  if (shopBalanceEl) {
+    shopBalanceEl.textContent = `${Number(AppState.user?.coins || 0).toLocaleString()} Coins`;
+  }
   if (totalTimeEl) {
     const totalSec = AppState.analytics?.totalSecondsLogged || 0;
     const hours = Math.floor(totalSec / 3600);
@@ -6055,694 +7611,6 @@ function saveLocalSettings(e) {
   showToast('Settings saved to your study sanctuary!', 'tune');
 }
 
-// ============================================================================
-// DAILY TASK TIMETABLE + 2026-2027 REPEAT RULES ENGINE
-// ============================================================================
-const REPEAT_RULE_LABELS = {
-  once: 'Once',
-  daily: '🔁 Every Day',
-  weekdays: '💼 Mon–Fri',
-  weekends: '☀️ Holidays (Sat–Sun)',
-  every_sunday: '🚘 Every Sunday',
-  second_saturday: '🧼 2nd Saturday',
-  second_sunday: '💅 2nd Sunday'
-};
-
-function getDateOffsetStr(daysOffset = 0, baseDateStr = null) {
-  const base = baseDateStr ? new Date(baseDateStr + 'T00:00:00') : new Date();
-  const d = new Date(base.getFullYear(), base.getMonth(), base.getDate() + daysOffset);
-  const y = d.getFullYear();
-  const m = String(d.getMonth() + 1).padStart(2, '0');
-  const day = String(d.getDate()).padStart(2, '0');
-  return `${y}-${m}-${day}`;
-}
-
-function getSelectedDailyTimetableDate() {
-  if (!AppState.selectedDailyTimetableDate) {
-    AppState.selectedDailyTimetableDate = getTodayDateString();
-  }
-  return AppState.selectedDailyTimetableDate;
-}
-
-function doesRuleMatchDate(rule, dateStr) {
-  if (!rule || !dateStr) return false;
-  const start = rule.startDate || '2026-01-01';
-  const end = rule.endDate || '2027-12-31';
-  if (dateStr < start || dateStr > end) return false;
-  if (Array.isArray(rule.excludedDates) && rule.excludedDates.includes(dateStr)) return false;
-
-  const parts = String(dateStr).split('-').map(n => parseInt(n, 10));
-  if (parts.length < 3 || parts.some(Number.isNaN)) return false;
-  const [y, m, d] = parts;
-  const dow = new Date(y, m - 1, d).getDay(); // 0=Sun, 1=Mon ... 6=Sat
-
-  switch (rule.recurrence) {
-    case 'daily':
-      return true;
-    case 'weekdays':
-      return dow >= 1 && dow <= 5;
-    case 'weekends':
-      return dow === 0 || dow === 6;
-    case 'every_sunday':
-      return dow === 0;
-    case 'second_saturday':
-      return dow === 6 && d >= 8 && d <= 14;
-    case 'second_sunday':
-      return dow === 0 && d >= 8 && d <= 14;
-    default:
-      return false;
-  }
-}
-
-function getDailyTimetableTasksForDate(dateStr) {
-  if (!dateStr) return [];
-  const oneOff = (Array.isArray(AppState.dailyTimetable?.[dateStr]) ? AppState.dailyTimetable[dateStr] : [])
-    .map(t => Object.assign({}, t, { isRule: false, recurrence: 'once' }));
-
-  const rules = (Array.isArray(AppState.dailyRoutineRules) ? AppState.dailyRoutineRules : [])
-    .filter(rule => doesRuleMatchDate(rule, dateStr))
-    .map(rule => ({
-      id: rule.id,
-      ruleId: rule.id,
-      isRule: true,
-      recurrence: rule.recurrence,
-      title: rule.title,
-      startTime: rule.startTime || '09:00',
-      endTime: rule.endTime || '',
-      category: rule.category || 'task',
-      notes: rule.notes || '',
-      reminderEnabled: rule.reminderEnabled !== false,
-      completed: Boolean(rule.completedDates && rule.completedDates[dateStr])
-    }));
-
-  return oneOff.concat(rules).sort((a, b) => (a.startTime || '').localeCompare(b.startTime || ''));
-}
-
-function getBuildPresetRoutineRules2026_2027() {
-  const startDate = '2026-12-08';
-  const endDate = '2027-12-31';
-  return [
-    // Working Days (Mon-Fri)
-    { id: 'rule-wkday-treadmill', title: '15m Treadmill Session', startTime: '06:30', endTime: '06:45', category: 'personal', notes: 'Wake up at 6:30 AM and hit the treadmill.', recurrence: 'weekdays', startDate, endDate, reminderEnabled: true, excludedDates: [], completedDates: {} },
-    { id: 'rule-wkday-prep', title: 'Bath, Brush, Dress & Breakfast (Catch College Bus)', startTime: '06:45', endTime: '07:30', category: 'task', notes: 'Quick prep before catching the college bus.', recurrence: 'weekdays', startDate, endDate, reminderEnabled: true, excludedDates: [], completedDates: {} },
-    { id: 'rule-wkday-break', title: 'Return Home Break', startTime: '18:00', endTime: '18:30', category: 'rest', notes: 'Decompress after reaching home from college.', recurrence: 'weekdays', startDate, endDate, reminderEnabled: true, excludedDates: [], completedDates: {} },
-    { id: 'rule-wkday-study', title: 'Evening Study Block', startTime: '18:30', endTime: '20:35', category: 'study', notes: 'Deep focus study session before gaming.', recurrence: 'weekdays', startDate, endDate, reminderEnabled: true, excludedDates: [], completedDates: {} },
-    { id: 'rule-wkday-gaming', title: 'Gaming Session (1.5 hrs)', startTime: '20:35', endTime: '22:05', category: 'rest', notes: 'Guilt-free gaming window.', recurrence: 'weekdays', startDate, endDate, reminderEnabled: true, excludedDates: [], completedDates: {} },
-    { id: 'rule-wkday-call', title: 'Call with Girlfriend', startTime: '22:05', endTime: '23:05', category: 'personal', notes: '1-hour evening catch-up call.', recurrence: 'weekdays', startDate, endDate, reminderEnabled: true, excludedDates: [], completedDates: {} },
-    { id: 'rule-wkday-winddown', title: 'Night Wind-Down → Do Writing & Meditation Habit → Sleep', startTime: '23:05', endTime: '23:30', category: 'personal', notes: 'Check off 25m Writing & Meditation in Build Yourself -> Daily Routine Habits. Sleep at 11:30 PM.', recurrence: 'weekdays', startDate, endDate, reminderEnabled: true, excludedDates: [], completedDates: {} },
-
-    // Holidays (Sat-Sun) — NO fixed girlfriend call time!
-    { id: 'rule-hol-morning', title: 'Wake Up, Exercise & Breakfast', startTime: '08:00', endTime: '08:50', category: 'personal', notes: 'Holiday morning start before productive midday.', recurrence: 'weekends', startDate, endDate, reminderEnabled: true, excludedDates: [], completedDates: {} },
-    { id: 'rule-hol-winddown', title: 'Holiday Wind-Down → Writing & Meditation Habit → Sleep 1:00 AM', startTime: '00:35', endTime: '01:00', category: 'personal', notes: 'Late-night 25m Writing & Meditation check before 1:00 AM sleep.', recurrence: 'weekends', startDate, endDate, reminderEnabled: true, excludedDates: [], completedDates: {} },
-
-    // Every Sunday
-    { id: 'rule-sun-clean', title: 'Room Cleaning', startTime: '09:30', endTime: '10:30', category: 'task', notes: 'Weekly Sunday room reset & tidy up.', recurrence: 'every_sunday', startDate, endDate, reminderEnabled: true, excludedDates: [], completedDates: {} },
-    { id: 'rule-sun-drive', title: 'Driving Bike / Car', startTime: '16:30', endTime: '17:30', category: 'personal', notes: 'Every Sunday practice/ride session.', recurrence: 'every_sunday', startDate, endDate, reminderEnabled: true, excludedDates: [], completedDates: {} },
-
-    // Every 2nd Saturday & 2nd Sunday (2026-2027)
-    { id: 'rule-2sat-wash', title: 'Vehicle Washing (2nd Saturday)', startTime: '17:00', endTime: '18:00', category: 'task', notes: '2nd Saturday evening bike/car wash.', recurrence: 'second_saturday', startDate, endDate, reminderEnabled: true, excludedDates: [], completedDates: {} },
-    { id: 'rule-2sun-nails', title: 'Nail Care (2nd Sunday)', startTime: '11:00', endTime: '11:30', category: 'personal', notes: 'Bi-monthly / 2nd Sunday grooming check.', recurrence: 'second_sunday', startDate, endDate, reminderEnabled: true, excludedDates: [], completedDates: {} }
-  ];
-}
-
-function ensureWritingMeditationDailyHabit() {
-  if (!Array.isArray(AppState.dailyHabits)) AppState.dailyHabits = [];
-  const hasWritingMeditation = AppState.dailyHabits.some(h =>
-    /writing/i.test(h.text || '') && /meditation/i.test(h.text || '')
-  );
-  if (!hasWritingMeditation) {
-    AppState.dailyHabits.push({
-      id: 'dh-5',
-      text: '25m Writing & Meditation (before sleep)',
-      lastCompletedDate: null
-    });
-  }
-}
-
-function applyUserRoutinePreset2026_2027(silentConfirm = false) {
-  if (!Array.isArray(AppState.dailyRoutineRules)) AppState.dailyRoutineRules = [];
-  const presetRules = getBuildPresetRoutineRules2026_2027();
-
-  // Preserve completion checkboxes & exclusions for rules that already exist
-  const existingMap = new Map(AppState.dailyRoutineRules.map(r => [r.id, r]));
-  const nonPresetRules = AppState.dailyRoutineRules.filter(r => !String(r.id).startsWith('rule-wkday-') && !String(r.id).startsWith('rule-hol-') && !String(r.id).startsWith('rule-sun-') && !String(r.id).startsWith('rule-2'));
-
-  const mergedPresets = presetRules.map(pr => {
-    const prev = existingMap.get(pr.id);
-    if (prev) {
-      return Object.assign({}, pr, {
-        completedDates: prev.completedDates || {},
-        excludedDates: prev.excludedDates || []
-      });
-    }
-    return pr;
-  });
-
-  AppState.dailyRoutineRules = mergedPresets.concat(nonPresetRules);
-  AppState.routinePreset2027Applied = true;
-
-  // Put Writing & Meditation onto Daily Routine Checklist
-  ensureWritingMeditationDailyHabit();
-
-  persistState();
-  renderDailyTimetable();
-  renderDailyHabits();
-  renderRepeatRulesModalList();
-  if (!silentConfirm) {
-    SoundSystem.playSuccessChime();
-    showToast('✨ Routine loaded for all of Dec 2026 & 2027 + Writing & Meditation added to Daily Routine Habits!', 'auto_awesome');
-  } else {
-    SoundSystem.playSuccessChime();
-    showToast('✨ Routine rules refreshed through Dec 31, 2027!', 'repeat');
-  }
-}
-
-function ensureDefaultRoutineInitializedOnce() {
-  if (!Array.isArray(AppState.dailyRoutineRules)) AppState.dailyRoutineRules = [];
-  ensureWritingMeditationDailyHabit();
-  if (!AppState.routinePreset2027Applied && AppState.dailyRoutineRules.length === 0) {
-    const presetRules = getBuildPresetRoutineRules2026_2027();
-    AppState.dailyRoutineRules = presetRules;
-    AppState.routinePreset2027Applied = true;
-    persistState();
-  }
-}
-
-function toggleDailyRepeatEndVisibility() {
-  const sel = document.getElementById('daily-tt-repeat')?.value || 'once';
-  const wrap = document.getElementById('daily-tt-repeat-end-wrap');
-  if (wrap) wrap.classList.toggle('hidden', sel === 'once');
-}
-
-function setDailyTimetablePresetDate(preset) {
-  if (preset === 'today') AppState.selectedDailyTimetableDate = getDateOffsetStr(0);
-  else if (preset === 'tomorrow') AppState.selectedDailyTimetableDate = getDateOffsetStr(1);
-  else if (preset === 'dayafter') AppState.selectedDailyTimetableDate = getDateOffsetStr(2);
-  renderDailyTimetable();
-  SoundSystem.playPop();
-}
-
-function setDailyTimetableDate(dateStr) {
-  if (!dateStr) return;
-  AppState.selectedDailyTimetableDate = dateStr;
-  renderDailyTimetable();
-  SoundSystem.playPop();
-}
-
-function shiftDailyTimetableDate(deltaDays) {
-  const cur = getSelectedDailyTimetableDate();
-  AppState.selectedDailyTimetableDate = getDateOffsetStr(deltaDays, cur);
-  renderDailyTimetable();
-  SoundSystem.playPop();
-}
-
-function formatDailyTimetableDateHeading(dateStr) {
-  const today = getDateOffsetStr(0);
-  const tomorrow = getDateOffsetStr(1);
-  const dayAfter = getDateOffsetStr(2);
-  const parts = String(dateStr).split('-').map(n => parseInt(n, 10));
-  const d = parts.length === 3 ? new Date(parts[0], parts[1] - 1, parts[2]) : new Date(dateStr);
-  const readable = isNaN(d.getTime())
-    ? dateStr
-    : d.toLocaleDateString(undefined, { weekday: 'short', month: 'short', day: 'numeric', year: 'numeric' });
-  if (dateStr === today) return `Today (${readable})`;
-  if (dateStr === tomorrow) return `Tomorrow (${readable})`;
-  if (dateStr === dayAfter) return `In 2 Days (${readable})`;
-  return readable;
-}
-
-function getNextMatchingDateLabel(recurrence) {
-  const today = getTodayDateString();
-  for (let i = 0; i <= 40; i++) {
-    const candidate = getDateOffsetStr(i, today);
-    if (doesRuleMatchDate({ recurrence, startDate: today, endDate: '2027-12-31' }, candidate)) {
-      return candidate;
-    }
-  }
-  return null;
-}
-
-function renderDailyTimetable() {
-  const listEl = document.getElementById('daily-tt-list-container');
-  if (!listEl) return;
-
-  if (!AppState.dailyTimetable || typeof AppState.dailyTimetable !== 'object') {
-    AppState.dailyTimetable = {};
-  }
-  if (!Array.isArray(AppState.dailyRoutineRules)) {
-    AppState.dailyRoutineRules = [];
-  }
-
-  const rulesCountEl = document.getElementById('daily-tt-rules-count');
-  if (rulesCountEl) rulesCountEl.textContent = AppState.dailyRoutineRules.length;
-
-  const selDate = getSelectedDailyTimetableDate();
-  const today = getDateOffsetStr(0);
-  const tomorrow = getDateOffsetStr(1);
-  const dayAfter = getDateOffsetStr(2);
-
-  const picker = document.getElementById('daily-tt-date-picker');
-  if (picker) picker.value = selDate;
-
-  const chipToday = document.getElementById('daily-tt-chip-today');
-  const chipTomorrow = document.getElementById('daily-tt-chip-tomorrow');
-  const chipDayAfter = document.getElementById('daily-tt-chip-dayafter');
-  if (chipToday) chipToday.classList.toggle('active', selDate === today);
-  if (chipTomorrow) chipTomorrow.classList.toggle('active', selDate === tomorrow);
-  if (chipDayAfter) chipDayAfter.classList.toggle('active', selDate === dayAfter);
-
-  const headingLabel = formatDailyTimetableDateHeading(selDate);
-  const dateBadge = document.getElementById('daily-tt-date-badge');
-  const formDateLabel = document.getElementById('daily-tt-form-date-label');
-  const headingTitle = document.getElementById('daily-tt-heading-title');
-  if (dateBadge) dateBadge.textContent = headingLabel;
-  if (formDateLabel) formDateLabel.textContent = `Scheduling for ${headingLabel}`;
-  if (headingTitle) headingTitle.textContent = `${headingLabel.toUpperCase()} PLAN`;
-
-  const tasks = getDailyTimetableTasksForDate(selDate);
-
-  const doneCount = tasks.filter(t => t.completed).length;
-  const totalCount = tasks.length;
-  const progBadge = document.getElementById('daily-tt-progress-badge');
-  const progBar = document.getElementById('daily-tt-progress-bar');
-  const clearDoneBtn = document.getElementById('daily-tt-clear-done-btn');
-  if (progBadge) progBadge.textContent = `${doneCount} / ${totalCount} Done`;
-  if (progBar) progBar.style.width = `${totalCount > 0 ? Math.round((doneCount / totalCount) * 100) : 0}%`;
-  const hasOneOffDone = (AppState.dailyTimetable[selDate] || []).some(t => t.completed);
-  if (clearDoneBtn) clearDoneBtn.classList.toggle('hidden', !hasOneOffDone);
-
-  const categoryMeta = {
-    study: { label: '📚 Study', badge: 'pill-badge-coral' },
-    task: { label: '✅ Task', badge: 'pill-badge-blue' },
-    class: { label: '🎓 Class', badge: 'pill-badge-yellow' },
-    personal: { label: '🌟 Personal', badge: 'pill-badge-blue' },
-    rest: { label: '☕ Rest', badge: 'pill-badge-gray' }
-  };
-
-  if (tasks.length === 0) {
-    listEl.innerHTML = `
-      <div class="p-8 text-center rounded-2xl bg-surface-container-low border border-dashed border-hairline-border">
-        <span class="material-symbols-outlined text-[40px] text-secondary opacity-60">event_available</span>
-        <h4 class="font-headline-sm font-bold text-on-surface mt-2">No tasks scheduled for ${escapeHtml(headingLabel)}</h4>
-        <p class="text-xs text-secondary mt-1 mb-3">Add a block on the left or click "Apply Routine (2026–2027)" above to load your Weekday/Holiday/Sunday schedule.</p>
-      </div>
-    `;
-  } else {
-    listEl.innerHTML = tasks.map(t => {
-      const cat = categoryMeta[t.category] || categoryMeta.task;
-      const timeLabel = t.endTime ? `${t.startTime} – ${t.endTime}` : t.startTime;
-      const isDone = !!t.completed;
-      const repeatLabel = t.isRule ? (REPEAT_RULE_LABELS[t.recurrence] || '🔁 Repeating') : '';
-      return `
-        <div class="daily-tt-task-row ${isDone ? 'is-done' : ''}">
-          <div class="flex items-start gap-3 flex-1 min-w-0">
-            <input type="checkbox" class="w-5 h-5 mt-1 rounded accent-primary cursor-pointer shrink-0" ${isDone ? 'checked' : ''} onchange="toggleDailyTimetableTask('${selDate}', '${t.id}', ${t.isRule ? 'true' : 'false'})" title="Check off task"/>
-            <div class="flex-1 min-w-0">
-              <div class="flex flex-wrap items-center gap-1.5 mb-1">
-                <span class="pill-badge pill-badge-gray text-[11px] font-bold">🕒 ${escapeHtml(timeLabel || 'Anytime')}</span>
-                <span class="pill-badge ${cat.badge} text-[10px] font-bold">${cat.label}</span>
-                ${repeatLabel ? `<span class="pill-badge pill-badge-yellow text-[10px] font-bold">${escapeHtml(repeatLabel)}</span>` : ''}
-                ${t.reminderEnabled !== false ? `<span class="text-[11px] text-primary font-bold flex items-center gap-0.5" title="OS Notification active"><span class="material-symbols-outlined text-[13px]">notifications_active</span>Alert</span>` : ''}
-              </div>
-              <h4 class="font-headline-sm text-base font-bold ${isDone ? 'line-through text-secondary' : 'text-on-surface'}">${escapeHtml(t.title)}</h4>
-              ${t.notes ? `<p class="text-xs text-on-surface-variant mt-0.5">${escapeHtml(t.notes)}</p>` : ''}
-            </div>
-          </div>
-          <div class="flex items-center gap-1 shrink-0">
-            <button type="button" class="p-1.5 rounded-lg text-secondary hover:text-primary hover:bg-surface-container transition-colors" onclick="openEditDailyTimetableModal('${selDate}', '${t.id}', ${t.isRule ? 'true' : 'false'})" title="${t.isRule ? 'Edit Repeat Rule' : 'Edit task'}">
-              <span class="material-symbols-outlined text-[18px]">edit</span>
-            </button>
-            <button type="button" class="p-1.5 rounded-lg text-secondary hover:text-red-600 hover:bg-red-50 transition-colors" onclick="deleteDailyTimetableTask('${selDate}', '${t.id}', ${t.isRule ? 'true' : 'false'})" title="${t.isRule ? 'Remove from this day' : 'Delete task'}">
-              <span class="material-symbols-outlined text-[18px]">delete</span>
-            </button>
-          </div>
-        </div>
-      `;
-    }).join('');
-  }
-
-  // Upcoming Dates Strip (includes custom dated tasks + next Sunday / 2nd Sat / 2nd Sun quick jumps!)
-  const upcomingStrip = document.getElementById('daily-tt-upcoming-dates-strip');
-  if (upcomingStrip) {
-    const customDates = Object.keys(AppState.dailyTimetable)
-      .filter(d => d >= today && Array.isArray(AppState.dailyTimetable[d]) && AppState.dailyTimetable[d].length > 0);
-    const specialDates = [
-      getNextMatchingDateLabel('every_sunday'),
-      getNextMatchingDateLabel('second_saturday'),
-      getNextMatchingDateLabel('second_sunday')
-    ].filter(Boolean);
-
-    const uniqueDates = Array.from(new Set([today, tomorrow, ...specialDates, ...customDates])).sort().slice(0, 8);
-    upcomingStrip.innerHTML = uniqueDates.map(dStr => {
-      const dayTasks = getDailyTimetableTasksForDate(dStr);
-      const count = dayTasks.length;
-      const done = dayTasks.filter(x => x.completed).length;
-      return `
-        <button type="button" class="daily-tt-date-chip ${dStr === selDate ? 'active' : ''}" onclick="setDailyTimetableDate('${dStr}')">
-          ${escapeHtml(formatDailyTimetableDateHeading(dStr))} • ${done}/${count}
-        </button>
-      `;
-    }).join('');
-  }
-}
-
-function handleAddDailyTimetableTask(e) {
-  if (e && e.preventDefault) e.preventDefault();
-  const titleEl = document.getElementById('daily-tt-title');
-  const startEl = document.getElementById('daily-tt-start');
-  const endEl = document.getElementById('daily-tt-end');
-  const catEl = document.getElementById('daily-tt-category');
-  const repeatEl = document.getElementById('daily-tt-repeat');
-  const repeatUntilEl = document.getElementById('daily-tt-repeat-until');
-  const notesEl = document.getElementById('daily-tt-notes');
-  const remEl = document.getElementById('daily-tt-reminder');
-
-  const title = titleEl?.value?.trim();
-  if (!title) return;
-
-  const selDate = getSelectedDailyTimetableDate();
-  const recurrence = repeatEl?.value || 'once';
-
-  if (recurrence !== 'once') {
-    if (!Array.isArray(AppState.dailyRoutineRules)) AppState.dailyRoutineRules = [];
-    AppState.dailyRoutineRules.push({
-      id: 'rule-' + Date.now() + '-' + Math.random().toString(36).slice(2, 6),
-      title,
-      startTime: startEl?.value || '09:00',
-      endTime: endEl?.value || '',
-      category: catEl?.value || 'task',
-      notes: notesEl?.value?.trim() || '',
-      reminderEnabled: remEl ? remEl.checked : true,
-      recurrence,
-      startDate: selDate || '2026-12-08',
-      endDate: repeatUntilEl?.value || '2027-12-31',
-      excludedDates: [],
-      completedDates: {}
-    });
-    if (titleEl) titleEl.value = '';
-    if (notesEl) notesEl.value = '';
-    persistState();
-    renderDailyTimetable();
-    SoundSystem.playSuccessChime();
-    showToast(`Added Repeat Rule "${title}" (${REPEAT_RULE_LABELS[recurrence] || recurrence})!`, 'repeat');
-    return;
-  }
-
-  if (!AppState.dailyTimetable || typeof AppState.dailyTimetable !== 'object') {
-    AppState.dailyTimetable = {};
-  }
-  if (!Array.isArray(AppState.dailyTimetable[selDate])) {
-    AppState.dailyTimetable[selDate] = [];
-  }
-
-  AppState.dailyTimetable[selDate].push({
-    id: 'dtt-' + Date.now() + '-' + Math.random().toString(36).slice(2, 6),
-    title,
-    startTime: startEl?.value || '09:00',
-    endTime: endEl?.value || '',
-    category: catEl?.value || 'study',
-    notes: notesEl?.value?.trim() || '',
-    completed: false,
-    reminderEnabled: remEl ? remEl.checked : true
-  });
-
-  if (titleEl) titleEl.value = '';
-  if (notesEl) notesEl.value = '';
-  persistState();
-  renderDailyTimetable();
-  SoundSystem.playSuccessChime();
-  showToast(`Added "${title}" to ${formatDailyTimetableDateHeading(selDate)}!`, 'event_note');
-}
-
-function toggleDailyTimetableTask(dateStr, taskId, isRule = false) {
-  if (isRule) {
-    const rule = (AppState.dailyRoutineRules || []).find(r => r.id === taskId);
-    if (!rule) return;
-    if (!rule.completedDates) rule.completedDates = {};
-    const nowDone = !rule.completedDates[dateStr];
-    if (nowDone) {
-      rule.completedDates[dateStr] = true;
-      addCoins(2, 'Daily routine block completed');
-      SoundSystem.playSuccessChime();
-      showToast(`Completed "${rule.title}" (+2 Coins)`, 'task_alt');
-    } else {
-      delete rule.completedDates[dateStr];
-      deductCoins(2, 'Daily routine block unchecked');
-      SoundSystem.playPop();
-      showToast(`Unchecked "${rule.title}" (-2 Coins)`, 'undo');
-    }
-    persistState();
-    renderDailyTimetable();
-    return;
-  }
-
-  const list = AppState.dailyTimetable?.[dateStr];
-  if (!Array.isArray(list)) return;
-  const task = list.find(t => t.id === taskId);
-  if (!task) return;
-
-  task.completed = !task.completed;
-  if (task.completed) {
-    addCoins(2, 'Daily timetable task completed');
-    SoundSystem.playSuccessChime();
-    showToast(`Completed "${task.title}" (+2 Coins)`, 'task_alt');
-  } else {
-    deductCoins(2, 'Daily timetable task unchecked');
-    SoundSystem.playPop();
-    showToast(`Unchecked "${task.title}" (-2 Coins)`, 'undo');
-  }
-  persistState();
-  renderDailyTimetable();
-}
-
-function openEditDailyTimetableModal(dateStr, taskId, isRule = false) {
-  let task = null;
-  if (isRule) {
-    task = (AppState.dailyRoutineRules || []).find(r => r.id === taskId);
-  } else {
-    const list = AppState.dailyTimetable?.[dateStr];
-    task = Array.isArray(list) ? list.find(t => t.id === taskId) : null;
-  }
-  if (!task) return;
-
-  document.getElementById('edit-daily-tt-id').value = task.id;
-  document.getElementById('edit-daily-tt-orig-date').value = dateStr;
-  document.getElementById('edit-daily-tt-is-rule').value = isRule ? 'true' : 'false';
-  document.getElementById('edit-daily-tt-title').value = task.title || '';
-  document.getElementById('edit-daily-tt-start').value = task.startTime || '09:00';
-  document.getElementById('edit-daily-tt-end').value = task.endTime || '';
-  document.getElementById('edit-daily-tt-category').value = task.category || 'study';
-  document.getElementById('edit-daily-tt-notes').value = task.notes || '';
-  document.getElementById('edit-daily-tt-reminder').checked = task.reminderEnabled !== false;
-
-  const dateWrap = document.getElementById('edit-daily-tt-date-wrap');
-  const ruleFields = document.getElementById('edit-daily-tt-rule-fields');
-  const delRuleBtn = document.getElementById('edit-daily-tt-delete-rule-btn');
-
-  if (isRule) {
-    document.getElementById('edit-daily-tt-date').value = task.startDate || '2026-12-08';
-    const dateLabel = document.getElementById('edit-daily-tt-date-label');
-    if (dateLabel) dateLabel.textContent = 'Start Date';
-    if (ruleFields) ruleFields.style.display = 'grid';
-    document.getElementById('edit-daily-tt-repeat').value = task.recurrence || 'weekdays';
-    document.getElementById('edit-daily-tt-repeat-until').value = task.endDate || '2027-12-31';
-    if (delRuleBtn) delRuleBtn.classList.remove('hidden');
-  } else {
-    document.getElementById('edit-daily-tt-date').value = dateStr;
-    const dateLabel = document.getElementById('edit-daily-tt-date-label');
-    if (dateLabel) dateLabel.textContent = 'Date *';
-    if (ruleFields) ruleFields.style.display = 'none';
-    if (delRuleBtn) delRuleBtn.classList.add('hidden');
-  }
-
-  if (dateWrap) dateWrap.style.display = 'block';
-  const modal = document.getElementById('edit-daily-tt-modal');
-  if (modal) modal.style.display = 'flex';
-  SoundSystem.playPop();
-}
-
-function closeEditDailyTimetableModal() {
-  const modal = document.getElementById('edit-daily-tt-modal');
-  if (modal) modal.style.display = 'none';
-}
-
-function deleteCurrentEditingRepeatRule() {
-  const id = document.getElementById('edit-daily-tt-id')?.value;
-  if (!id) return;
-  deleteRepeatRuleById(id);
-  closeEditDailyTimetableModal();
-}
-
-function handleSaveEditDailyTimetableTask(e) {
-  if (e && e.preventDefault) e.preventDefault();
-  const id = document.getElementById('edit-daily-tt-id')?.value;
-  const origDate = document.getElementById('edit-daily-tt-orig-date')?.value;
-  const isRule = document.getElementById('edit-daily-tt-is-rule')?.value === 'true';
-  const title = document.getElementById('edit-daily-tt-title')?.value?.trim();
-  if (!id || !title) return;
-
-  if (isRule) {
-    const rule = (AppState.dailyRoutineRules || []).find(r => r.id === id);
-    if (!rule) return;
-    rule.title = title;
-    rule.startDate = document.getElementById('edit-daily-tt-date')?.value || rule.startDate || '2026-12-08';
-    rule.endDate = document.getElementById('edit-daily-tt-repeat-until')?.value || '2027-12-31';
-    rule.recurrence = document.getElementById('edit-daily-tt-repeat')?.value || rule.recurrence;
-    rule.startTime = document.getElementById('edit-daily-tt-start')?.value || '09:00';
-    rule.endTime = document.getElementById('edit-daily-tt-end')?.value || '';
-    rule.category = document.getElementById('edit-daily-tt-category')?.value || 'task';
-    rule.notes = document.getElementById('edit-daily-tt-notes')?.value?.trim() || '';
-    rule.reminderEnabled = Boolean(document.getElementById('edit-daily-tt-reminder')?.checked);
-
-    closeEditDailyTimetableModal();
-    persistState();
-    renderDailyTimetable();
-    renderRepeatRulesModalList();
-    SoundSystem.playSuccessChime();
-    showToast(`Updated Repeat Rule "${title}" across 2026–2027!`, 'repeat');
-    return;
-  }
-
-  const newDate = document.getElementById('edit-daily-tt-date')?.value || origDate;
-  const origList = AppState.dailyTimetable?.[origDate];
-  if (!Array.isArray(origList)) return;
-  const idx = origList.findIndex(t => t.id === id);
-  if (idx === -1) return;
-
-  const updated = Object.assign({}, origList[idx], {
-    title,
-    startTime: document.getElementById('edit-daily-tt-start')?.value || '09:00',
-    endTime: document.getElementById('edit-daily-tt-end')?.value || '',
-    category: document.getElementById('edit-daily-tt-category')?.value || 'study',
-    notes: document.getElementById('edit-daily-tt-notes')?.value?.trim() || '',
-    reminderEnabled: Boolean(document.getElementById('edit-daily-tt-reminder')?.checked)
-  });
-
-  if (newDate !== origDate) {
-    origList.splice(idx, 1);
-    if (origList.length === 0) delete AppState.dailyTimetable[origDate];
-    if (!Array.isArray(AppState.dailyTimetable[newDate])) AppState.dailyTimetable[newDate] = [];
-    AppState.dailyTimetable[newDate].push(updated);
-    AppState.selectedDailyTimetableDate = newDate;
-  } else {
-    origList[idx] = updated;
-  }
-
-  closeEditDailyTimetableModal();
-  persistState();
-  renderDailyTimetable();
-  SoundSystem.playSuccessChime();
-  showToast('Daily timetable task updated!', 'edit_calendar');
-}
-
-function deleteDailyTimetableTask(dateStr, taskId, isRule = false) {
-  if (isRule) {
-    const rule = (AppState.dailyRoutineRules || []).find(r => r.id === taskId);
-    if (!rule) return;
-    if (!Array.isArray(rule.excludedDates)) rule.excludedDates = [];
-    if (!rule.excludedDates.includes(dateStr)) rule.excludedDates.push(dateStr);
-    persistState();
-    renderDailyTimetable();
-    SoundSystem.playPop(320);
-    showToast(`Skipped "${rule.title}" on ${dateStr}. Use "Repeat Rules" to remove permanently.`, 'event_busy');
-    return;
-  }
-
-  const list = AppState.dailyTimetable?.[dateStr];
-  if (!Array.isArray(list)) return;
-  const idx = list.findIndex(t => t.id === taskId);
-  if (idx === -1) return;
-  const removed = list.splice(idx, 1)[0];
-  if (list.length === 0) delete AppState.dailyTimetable[dateStr];
-  persistState();
-  renderDailyTimetable();
-  SoundSystem.playPop(320);
-  showToast(`Deleted "${removed.title}"`, 'delete');
-}
-
-function deleteRepeatRuleById(ruleId) {
-  if (!Array.isArray(AppState.dailyRoutineRules)) return;
-  const rule = AppState.dailyRoutineRules.find(r => r.id === ruleId);
-  AppState.dailyRoutineRules = AppState.dailyRoutineRules.filter(r => r.id !== ruleId);
-  persistState();
-  renderDailyTimetable();
-  renderRepeatRulesModalList();
-  SoundSystem.playPop(320);
-  if (rule) showToast(`Deleted Repeat Rule "${rule.title}"`, 'delete');
-}
-
-function openManageRepeatRulesModal() {
-  renderRepeatRulesModalList();
-  const modal = document.getElementById('manage-repeat-rules-modal');
-  if (modal) modal.style.display = 'flex';
-  SoundSystem.playPop();
-}
-
-function closeManageRepeatRulesModal() {
-  const modal = document.getElementById('manage-repeat-rules-modal');
-  if (modal) modal.style.display = 'none';
-}
-
-function renderRepeatRulesModalList() {
-  const container = document.getElementById('repeat-rules-list-container');
-  if (!container) return;
-  const rules = Array.isArray(AppState.dailyRoutineRules) ? AppState.dailyRoutineRules : [];
-  if (rules.length === 0) {
-    container.innerHTML = `<div class="p-6 text-center text-xs text-secondary">No repeat rules active yet. Click "Re-Apply Routine" above to load your 2026–2027 schedule!</div>`;
-    return;
-  }
-  container.innerHTML = rules.map(r => `
-    <div class="p-3 rounded-xl bg-surface-container-low border border-hairline-border flex items-center justify-between gap-2">
-      <div class="min-w-0 flex-1">
-        <div class="flex flex-wrap items-center gap-1.5 mb-0.5">
-          <span class="pill-badge pill-badge-yellow text-[10px] font-bold">${escapeHtml(REPEAT_RULE_LABELS[r.recurrence] || r.recurrence)}</span>
-          <span class="text-[11px] font-bold text-secondary">🕒 ${escapeHtml(r.startTime)}${r.endTime ? ' – ' + escapeHtml(r.endTime) : ''}</span>
-          <span class="text-[10px] text-secondary/80">(${escapeHtml(r.startDate || '2026-12-08')} → ${escapeHtml(r.endDate || '2027-12-31')})</span>
-        </div>
-        <div class="font-bold text-xs text-on-surface truncate">${escapeHtml(r.title)}</div>
-      </div>
-      <div class="flex items-center gap-1 shrink-0">
-        <button type="button" class="p-1.5 rounded-lg text-secondary hover:text-primary hover:bg-surface-container" onclick="closeManageRepeatRulesModal(); openEditDailyTimetableModal('${getSelectedDailyTimetableDate()}', '${r.id}', true);" title="Edit Repeat Rule">
-          <span class="material-symbols-outlined text-[16px]">edit</span>
-        </button>
-        <button type="button" class="p-1.5 rounded-lg text-secondary hover:text-red-600 hover:bg-red-50" onclick="deleteRepeatRuleById('${r.id}')" title="Delete Repeat Rule">
-          <span class="material-symbols-outlined text-[16px]">delete</span>
-        </button>
-      </div>
-    </div>
-  `).join('');
-}
-
-function clearCompletedDailyTimetableTasks() {
-  const selDate = getSelectedDailyTimetableDate();
-  const list = AppState.dailyTimetable?.[selDate];
-  if (!Array.isArray(list)) return;
-  AppState.dailyTimetable[selDate] = list.filter(t => !t.completed);
-  if (AppState.dailyTimetable[selDate].length === 0) delete AppState.dailyTimetable[selDate];
-  persistState();
-  renderDailyTimetable();
-  SoundSystem.playPop();
-  showToast('Cleared completed tasks for this day.', 'cleaning_services');
-}
-
-function toggleDailyTimetableReminders() {
-  AppState.dailyTimetableRemindersEnabled = AppState.dailyTimetableRemindersEnabled === false;
-  updateDailyTimetableReminderUI();
-  persistState();
-  SoundSystem.playPop();
-  showToast(AppState.dailyTimetableRemindersEnabled ? '🔔 Daily Timetable OS alerts ON' : '🔕 Daily Timetable OS alerts OFF', AppState.dailyTimetableRemindersEnabled ? 'notifications_active' : 'notifications_off');
-}
-
-function updateDailyTimetableReminderUI() {
-  const enabled = AppState.dailyTimetableRemindersEnabled !== false;
-  const btn = document.getElementById('daily-tt-reminder-toggle-btn');
-  const icon = document.getElementById('daily-tt-reminder-icon');
-  const txt = document.getElementById('daily-tt-reminder-text');
-  if (btn) btn.className = `reminder-bell-btn ${enabled ? 'active' : 'muted'}`;
-  if (icon) icon.textContent = enabled ? 'notifications_active' : 'notifications_off';
-  if (txt) txt.textContent = enabled ? 'Task Alerts: ON' : 'Task Alerts: OFF';
-}
-
 // Global App Initializer & Startup Orchestrator
 function renderApp() {
   const streakEl = document.getElementById('header-streak-count');
@@ -6788,16 +7656,14 @@ function renderApp() {
     renderMyDayUpcomingEvent();
     renderMyDayPendingHomeworks();
     renderTimetable();
-  }
-  if (isViewVisible('daily-timetable')) {
-    renderDailyTimetable();
+    updateMyDayWorkloadBadge();
   }
   if (isViewVisible('timer')) {
     renderAssignments();
     syncFocusTimerChecklist();
   }
   if (isViewVisible('build')) {
-    renderDailyHabits();
+    renderBuildSection();
     renderBuildTodos();
     renderChallenges();
   }
@@ -6854,13 +7720,69 @@ function factoryResetCleanState(promptUser = true) {
   ];
 
   AppState.dailyHabits = [
-    { id: 'dh-1', text: 'Brush teeth & morning routine', lastCompletedDate: null },
-    { id: 'dh-2', text: 'Make study desk tidy & clean', lastCompletedDate: null },
-    { id: 'dh-4', text: 'Review lecture notes before sleep', lastCompletedDate: null },
-    { id: 'dh-5', text: '25m Writing & Meditation (before sleep)', lastCompletedDate: null }
+    {
+      id: 'dh-1',
+      text: 'Brush teeth & morning routine',
+      mode: 'universal',
+      workingStart: '07:00',
+      workingEnd: '07:05',
+      holidayStart: '08:00',
+      holidayEnd: '08:05',
+      sameHolidayTime: false,
+      category: 'personal',
+      reminderEnabled: true,
+      completedDates: {},
+      lastCompletedDate: null
+    },
+    {
+      id: 'dh-2',
+      text: 'Make study desk tidy & clean',
+      mode: 'universal',
+      workingStart: '18:15',
+      workingEnd: '18:25',
+      holidayStart: '10:00',
+      holidayEnd: '10:15',
+      sameHolidayTime: false,
+      category: 'task',
+      reminderEnabled: true,
+      completedDates: {},
+      lastCompletedDate: null
+    },
+    {
+      id: 'dh-4',
+      text: 'Review lecture notes before sleep',
+      mode: 'universal',
+      workingStart: '22:15',
+      workingEnd: '22:35',
+      holidayStart: '22:45',
+      holidayEnd: '23:05',
+      sameHolidayTime: false,
+      category: 'study',
+      reminderEnabled: true,
+      completedDates: {},
+      lastCompletedDate: null
+    },
+    {
+      id: 'dh-5',
+      text: '25m Writing & Meditation (before sleep)',
+      mode: 'universal',
+      workingStart: '23:00',
+      workingEnd: '23:25',
+      holidayStart: '23:30',
+      holidayEnd: '23:55',
+      sameHolidayTime: false,
+      category: 'study',
+      reminderEnabled: true,
+      completedDates: {},
+      lastCompletedDate: null
+    }
   ];
-  AppState.dailyRoutineRules = [];
-  AppState.routinePreset2027Applied = false;
+  AppState.dayLogs = {};
+  AppState.weeklyReports = [];
+  AppState.buildDayModeOverrides = {};
+  AppState.selectedBuildDate = '';
+  AppState.habitRemindersEnabled = true;
+  AppState.equippedStickerId = null;
 
   AppState.challenges = [
     {
@@ -6883,6 +7805,8 @@ function factoryResetCleanState(promptUser = true) {
 
   AppState.weeklyTracking = {
     dailyStudySeconds: {},
+    dailyFocusSessions: {},
+    dailyTasksCompleted: {},
     marathonAwardedDates: {},
     weeklyStreakAwarded: null,
     weeklyHomeworkCount: 0,
@@ -7012,9 +7936,6 @@ function factoryResetCleanState(promptUser = true) {
     ]
   };
 
-  // Reset Daily Timetable cleanly as well
-  AppState.dailyTimetable = {};
-
   // Purge & rewrite local storage immediately
   try {
     if (typeof localStorage !== 'undefined') {
@@ -7044,20 +7965,24 @@ if (typeof window !== 'undefined') {
 if (typeof window !== 'undefined' && typeof document !== 'undefined' && document.addEventListener) {
   const initApp = () => {
     loadSavedState();
-    ensureDefaultRoutineInitializedOnce();
     renderApp();
     setupAmbientControls();
 
     // Initialize modal due datetime default to tomorrow same hour
     setQuickDueDateTime(24);
 
-    // Periodic refresh for live time-left countdowns every 30 seconds
+    // Periodic refresh for live time-left countdowns & Build Yourself Happening Now strip every 30 seconds
     setInterval(() => {
       renderMyDayPendingHomeworks();
       renderMyDayUpcomingEvent();
+      updateMyDayWorkloadBadge();
       const timerView = document.getElementById('view-timer');
       if (timerView && timerView.style.display !== 'none') {
         renderAssignments();
+      }
+      const buildView = document.getElementById('view-build');
+      if (buildView && buildView.style.display !== 'none') {
+        renderBuildLiveStatusStrip();
       }
     }, 30000);
 
@@ -10516,6 +11441,22 @@ if (typeof module !== 'undefined' && module.exports) {
     clearCompletedBuildTodos,
     handleAddHabitSubmit,
     deleteDailyHabit,
+    getTimedHabitsForDate,
+    isHolidayTimetableForDate,
+    openHabitEditorModal,
+    closeHabitEditorModal,
+    handleSaveHabitEditor,
+    openWokeUpModal,
+    closeWokeUpModal,
+    handleWokeUpSubmit,
+    openGoingSleepEntry,
+    openSundayAnalyticsModal,
+    confirmSundayGoingToSleep,
+    launchFocusFromHabit,
+    buyStickerWithCoins,
+    setStickerSortOrder,
+    selectAnalyticsWeeklyReport,
+    updateMyDayWorkloadBadge,
     calculateChallengeStreak,
     renderChallenges,
     openChallengeCalendarModal,
@@ -10529,25 +11470,7 @@ if (typeof module !== 'undefined' && module.exports) {
     openAddChallengeModal,
     closeAddChallengeModal,
     handleAddChallengeSubmit,
-    renderDailyTimetable,
-    setDailyTimetablePresetDate,
-    setDailyTimetableDate,
-    shiftDailyTimetableDate,
-    handleAddDailyTimetableTask,
-    toggleDailyTimetableTask,
-    openEditDailyTimetableModal,
-    closeEditDailyTimetableModal,
-    handleSaveEditDailyTimetableTask,
-    deleteDailyTimetableTask,
-    clearCompletedDailyTimetableTasks,
     toggleDailyTimetableReminders,
-    doesRuleMatchDate,
-    getDailyTimetableTasksForDate,
-    applyUserRoutinePreset2026_2027,
-    openManageRepeatRulesModal,
-    closeManageRepeatRulesModal,
-    deleteRepeatRuleById,
-    toggleDailyRepeatEndVisibility,
     syncAndroidWidgetFromState,
     scheduleNativeAlarmsDebounced,
     setAmbientVolume,

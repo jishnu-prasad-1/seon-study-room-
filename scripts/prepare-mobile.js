@@ -14,6 +14,7 @@ fs.mkdirSync(wwwDir, { recursive: true });
 const filesToCopy = [
   'index.html',
   'styles.css',
+  'quotes-500.js',
   'app.js',
   'firebase-sync.js',
   'audio.js',

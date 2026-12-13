@@ -34,11 +34,12 @@ const FirebaseSync = (function() {
     const asgs = Array.isArray(stateObj.assignments) ? stateObj.assignments.length : 0;
     const sched = Array.isArray(stateObj.schedule) ? stateObj.schedule.length : 0;
     const cells = stateObj.timetable?.cells ? Object.keys(stateObj.timetable.cells).length : 0;
-    const dailyTT = stateObj.dailyTimetable ? Object.keys(stateObj.dailyTimetable).length : 0;
+    const dayLogsCount = stateObj.dayLogs ? Object.keys(stateObj.dayLogs).length : 0;
+    const weeklyReportsCount = Array.isArray(stateObj.weeklyReports) ? stateObj.weeklyReports.length : 0;
     const coins = Number(stateObj.user?.coins || 0);
     const unlocked = Array.isArray(stateObj.stickers) ? stateObj.stickers.filter(s => s.unlocked).length : 0;
     const customName = stateObj.user?.name && stateObj.user.name !== 'Scholar';
-    return Boolean(movies || games || asgs || sched || cells || dailyTT || coins > 0 || unlocked > 0 || customName);
+    return Boolean(movies || games || asgs || sched || cells || dayLogsCount || weeklyReportsCount || coins > 0 || unlocked > 0 || customName);
   }
 
   function sanitizeForFirestore(data) {

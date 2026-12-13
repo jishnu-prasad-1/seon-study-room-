@@ -2859,49 +2859,107 @@ body.keyboard-open {
   }
 }
 
-/* Daily Task Timetable Cards & Filter Pills */
-.daily-tt-date-chip {
-  padding: 0.45rem 0.9rem;
+/* Build Yourself: Date Navigation, Habit Modes, Live Highlights & Coin Sticker Shop */
+.build-date-chip {
+  padding: 0.35rem 0.85rem;
   border-radius: var(--radius-full);
-  border: 1.5px solid var(--hairline-border);
-  background: var(--surface-container-lowest);
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  background: rgba(255, 255, 255, 0.08);
   font-family: 'Atkinson Hyperlegible Next', sans-serif;
-  font-size: 0.78rem;
+  font-size: 0.75rem;
   font-weight: 700;
-  color: var(--on-surface-variant);
+  color: #e2e8f0;
   cursor: pointer;
   transition: all 0.2s ease;
   white-space: nowrap;
 }
-.daily-tt-date-chip:hover {
-  background: var(--surface-container-low);
-  color: var(--on-surface);
+.build-date-chip:hover {
+  background: rgba(255, 255, 255, 0.18);
+  color: #ffffff;
 }
-.daily-tt-date-chip.active {
+.build-date-chip.active {
+  background: #fbbf24;
+  color: #0f172a;
+  border-color: #fbbf24;
+  box-shadow: 0 2px 8px rgba(251, 191, 36, 0.3);
+}
+
+.habit-mode-tab {
+  padding: 0.45rem 0.5rem;
+  border-radius: 0.85rem;
+  border: 1px solid transparent;
+  background: transparent;
+  font-size: 0.75rem;
+  font-weight: 800;
+  color: var(--secondary);
+  cursor: pointer;
+  transition: all 0.18s ease;
+  text-align: center;
+}
+.habit-mode-tab:hover {
+  color: var(--on-surface);
+  background: rgba(255, 255, 255, 0.6);
+}
+.habit-mode-tab.active {
+  background: var(--surface-container-lowest);
+  color: var(--primary);
+  border-color: var(--hairline-border);
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.06);
+}
+
+.habit-dow-btn {
+  padding: 0.4rem 0.2rem;
+  border-radius: 0.65rem;
+  border: 1.5px solid var(--hairline-border);
+  background: var(--surface-container-lowest);
+  font-size: 0.7rem;
+  font-weight: 800;
+  color: var(--secondary);
+  cursor: pointer;
+  transition: all 0.15s ease;
+  text-align: center;
+}
+.habit-dow-btn.active {
   background: var(--primary);
   color: #ffffff;
   border-color: var(--primary);
-  box-shadow: 0 2px 8px rgba(183, 19, 38, 0.2);
 }
 
-.daily-tt-task-row {
-  display: flex;
-  align-items: flex-start;
-  justify-content: space-between;
-  gap: 0.85rem;
-  padding: 0.9rem 1rem;
-  border-radius: 1rem;
-  background: var(--surface-container-lowest);
-  border: 1.5px solid var(--hairline-border);
-  transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+.habit-item-row.is-now {
+  border-color: #10b981;
+  background: linear-gradient(135deg, #ecfdf5 0%, #ffffff 100%);
+  box-shadow: 0 3px 12px rgba(16, 185, 129, 0.12);
 }
-.daily-tt-task-row:hover {
-  border-color: var(--outline-variant);
-  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.04);
+.habit-item-row.is-next {
+  border-color: #f59e0b;
+  background: linear-gradient(135deg, #fffbeb 0%, #ffffff 100%);
 }
-.daily-tt-task-row.is-done {
-  opacity: 0.72;
-  background: var(--surface-container-low);
+
+.sticker-card.locked.affordable {
+  opacity: 0.88;
+  filter: grayscale(0.25);
+  border-color: #f59e0b;
+  border-style: solid;
+}
+.sticker-price-badge {
+  margin-top: 0.35rem;
+  padding: 0.18rem 0.55rem;
+  border-radius: 9999px;
+  font-size: 0.68rem;
+  font-weight: 800;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.2rem;
+}
+.sticker-price-badge.can-buy {
+  background: #fef3c7;
+  color: #92400e;
+  border: 1px solid #f59e0b;
+}
+.sticker-price-badge.need-more {
+  background: #f1f5f9;
+  color: #475569;
+  border: 1px solid #cbd5e1;
 }
 
 /* Ambient Volume Range Slider */
